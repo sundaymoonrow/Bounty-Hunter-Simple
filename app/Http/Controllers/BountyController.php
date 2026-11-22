@@ -3,7 +3,11 @@
 namespace App\Http\Controllers;
 
 use App\Models\Bounty;
+use App\Models\Tawaran;
+use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 
 class BountyController extends Controller
@@ -25,8 +29,11 @@ class BountyController extends Controller
             ->where('status', 'terbuka')
             ->latest()
             ->get();
-        
-        return view('bounty.index', compact('bounties'));
+
+        $selesai = Bounty::where('status', 'selesai')->count();
+        $anggota = User::count();
+
+        return view('bounty.index', compact('bounties', 'selesai', 'anggota'));
     }
 
     public function create()
@@ -44,7 +51,7 @@ class BountyController extends Controller
             'tenggat' => ['required', 'date', 'after:today'],
         ]);
 
-        $teks = strtolower($data['judul']. ' '.$data['deskripsi']);
+        $teks = strtolower($data['judul'].' '.$data['deskripsi']);
         foreach (self::KATA_TERLARANG as $kata) {
             if (str_contains($teks, $kata)) {
                 return back()
@@ -54,7 +61,7 @@ class BountyController extends Controller
         }
 
         $bounty = Bounty::create([
-            'pembuat_id' => auth()->id(),
+            'pembuat_id' => Auth::id(),
             'judul' => $data['judul'],
             'deskripsi' => $data['deskripsi'],
             'kategori' => $data['kategori'],
@@ -63,7 +70,7 @@ class BountyController extends Controller
             'status' => 'terbuka',
         ]);
 
-        return redirect()->route('bounties.store', $bounty);
+        return redirect()->route('bounties.show', $bounty);
     }
 
     public function show(Bounty $bounty)
@@ -71,5 +78,117 @@ class BountyController extends Controller
         $bounty->load(['pembuat', 'pengerja', 'tawaran.penawar']);
 
         return view('bounty.show', compact('bounty'));
+    }
+
+    public function tawar(Request $request, Bounty $bounty)
+    {
+        abort_if($bounty->pembuat_id === Auth::id(), 403, 'Tidak bisa menawar bounty sendiri.');
+        abort_unless($bounty->status === 'terbuka', 422, 'Bounty ini sudah tidak menerima tawaran.');
+
+        $data = $request->validate([
+            'harga' => ['required', 'integer', 'min:1000', 'max:'.$bounty->budget],
+            'lama_hari' => ['required', 'integer', 'between:1,30'],
+            'catatan' => ['required', 'min:10'],
+        ]);
+
+        $sudahPunya = $bounty->tawaran()
+            ->where('penawar_id', Auth::id())
+            ->where('status', 'menunggu')
+            ->exists();
+        abort_if($sudahPunya, 422, 'Kamu sudah punya tawaran yang menunggu.');
+
+        $bounty->tawaran()->create($data + [
+            'penawar_id' => Auth::id(),
+            'status' => 'menunggu',
+        ]);
+
+        return back()->with('sukses', 'Tawaran terkirim.');
+    }
+
+    public function pilih(Bounty $bounty, Tawaran $tawaran)
+    {
+        abort_unless(Auth::id() === $bounty->pembuat_id, 403);
+        abort_unless($tawaran->bounty_id === $bounty->id, 404);
+        abort_unless($bounty->status === 'terbuka', 422, 'Bounty ini sudah punya pengerja.');
+
+        DB::transaction(function () use ($bounty, $tawaran) {
+            $tawaran->update(['status' => 'diterima']);
+            $bounty->tawaran()
+                ->where('id', '!=', $tawaran->id)
+                ->update(['status' => 'ditolak']);
+
+            $bounty->pengerja_id = $tawaran->penawar_id;
+            $bounty->harga_deal = $tawaran->harga;
+            $bounty->pindahStatus('dikerjakan');
+        });
+
+        return back()->with('sukses', 'Pengerja dipilih.');
+    }
+
+    public function serah(Request $request, Bounty $bounty)
+    {
+        abort_unless(Auth::id() === $bounty->pengerja_id, 403);
+
+        $data = $request->validate([
+            'hasil_link' => ['nullable', 'url'],
+            'hasil_catatan' => ['required', 'min:10'],
+        ]);
+
+        $bounty->fill($data);
+        $bounty->pindahStatus('diserahkan');
+
+        return back()->with('sukses', 'Hasil terkirim. Tunggu pembuat memeriksa.');
+    }
+
+    public function terima(Bounty $bounty)
+    {
+        abort_unless(Auth::id() === $bounty->pembuat_id, 403);
+
+        $bounty->kode_otp = (string) random_int(100000, 999999);
+        $bounty->otp_berlaku_sampai = now()->addHours(48);
+        $bounty->otp_salah = 0;
+        $bounty->pindahStatus('menunggu_otp');
+
+        return back()->with('sukses', 'Kode OTP dibuat. Berikan ke pengerja setelah pembayaran.');
+    }
+
+    public function otp(Request $request, Bounty $bounty)
+    {
+        abort_unless(Auth::id() === $bounty->pengerja_id, 403);
+        abort_unless($bounty->status === 'menunggu_otp', 422);
+
+        $request->validate(['otp' => ['required', 'digits:6']]);
+
+        if ($bounty->otp_salah >= 5) {
+            return back()->withErrors(['otp' => 'Terkunci. Hubungi admin.']);
+        }
+
+        if (now()->gt($bounty->otp_berlaku_sampai)) {
+            return back()->withErrors(['otp' => 'OTP sudah kedaluwarsa.']);
+        }
+
+        if (! hash_equals((string) $bounty->kode_otp, $request->otp)) {
+            $bounty->otp_salah++;
+            $bounty->save();
+            $sisa = 5 - $bounty->otp_salah;
+
+            return back()->withErrors(['otp' => "OTP salah. Sisa percobaan: {$sisa}"]);
+        }
+
+        $bounty->kode_otp = null;
+        $bounty->pindahStatus('selesai');
+
+        return redirect()->route('bounties.show', $bounty)->with('sukses', 'Bounty selesai.');
+    }
+
+    public function dashboard()
+    {
+        /** @var \App\Models\User $user */
+        $user = Auth::user();
+
+        $dibuat = Auth::user()->bountyDibuat()->with('tawaran')->latest()->get();
+        $dikerjakan = Auth::user()->bountyDikerjakan()->latest()->get();
+
+        return view('dashboard', compact('dibuat', 'dikerjakan'));
     }
 }
