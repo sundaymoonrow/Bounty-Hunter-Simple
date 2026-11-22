@@ -45,7 +45,7 @@ class Bounty extends Model
 
     public function pindahStatus($baru)
     {
-        if (!$this->bisPindah($baru)) {
+        if (!$this->bisaPindah($baru)) {
             throw new \Exception("Status tidak boleh pindah dari {$this->status} ke {$baru}");
         }
 
