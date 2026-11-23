@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 class Bounty extends Model
 {
     protected $fillable = [
-        'pembuat_id', 'pengerja_id', 'judul', 'deskripsi', 'kategori', 'budget', 'harga_deal', 'tenggat', 'status', 'hasil_link', 'kod_otp', 'hasil_catatan', 'otp_berlaku_sampai', 'otp_salah', 'alasan_sengketa',
+        'pembuat_id', 'pengerja_id', 'judul', 'deskripsi', 'kategori', 'budget', 'harga_deal', 'tenggat', 'status', 'hasil_link', 'kode_otp', 'hasil_catatan', 'otp_berlaku_sampai', 'otp_salah', 'alasan_sengketa',
     ];
 
     protected $casts = [
