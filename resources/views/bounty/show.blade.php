@@ -60,6 +60,11 @@
                         <div>
                             <p class="font-medium">{{ $tawaran->penawar->name }}</p>
                             <p class="text-sm text-gray-600">{{ $tawaran->catatan }}</p>
+                            @if ($tawaran->status === 'ditolak')
+                                <p class="text-xs font-semibold text-red-600">Ditolak</p>
+                            @elseif ($tawaran->status === 'diterima')
+                                <p class="text-xs font-semibold text-[#0F766E]">Diterima</p>
+                            @endif
                         </div>
                         <div class="text-right">
                             <p class="font-semibold">Rp{{ number_format($tawaran->harga, 0, ',', '.') }}</p>
