@@ -43,7 +43,6 @@ class DatabaseSeeder extends Seeder
         ]);
 
         Tawaran::create(['bounty_id' => $poster->id, 'penawar_id' => $rani->id, 'harga' => 65000, 'lama_hari' => 3, 'catatan' => 'Pernah buat poster OSIS.', 'status' => 'menunggu']);
-        Tawaran::create(['bounty_id' => $poster->id, 'penawar_id' => $ayu->id, 'harga' => 70000, 'lama_hari' => 2, 'catatan' => 'Bisa dikerjakan dua hari.', 'status' => 'menunggu']);
         Tawaran::create(['bounty_id' => $poster->id, 'penawar_id' => $bagus->id, 'harga' => 50000, 'lama_hari' => 4, 'catatan' => 'Siap kirim contoh karya.', 'status' => 'menunggu']);
 
         $this->buatBounty([

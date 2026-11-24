@@ -84,6 +84,7 @@ class BountyController extends Controller
     {
         abort_if($bounty->pembuat_id === Auth::id(), 403, 'Tidak bisa menawar bounty sendiri.');
         abort_unless($bounty->status === 'terbuka', 422, 'Bounty ini sudah tidak menerima tawaran.');
+        abort_unless($tawaran->status === 'menunggu', 422, 'Tawaran ini sudah tidak bisa dipilih.');
 
         $data = $request->validate([
             'harga' => ['required', 'integer', 'min:1000', 'max:'.$bounty->budget],
@@ -95,7 +96,11 @@ class BountyController extends Controller
             ->where('penawar_id', Auth::id())
             ->where('status', 'menunggu')
             ->exists();
-        abort_if($sudahPunya, 422, 'Kamu sudah punya tawaran yang menunggu.');
+        if($sudahPunya) {
+            return back()
+                ->withErrors(['harga' => 'Kamu sudah punya tawaran yang menunggu di bounty ini.'])
+                ->withInput();
+        }
 
         $bounty->tawaran()->create($data + [
             'penawar_id' => Auth::id(),
@@ -128,7 +133,9 @@ class BountyController extends Controller
     public function serah(Request $request, Bounty $bounty)
     {
         abort_unless(Auth::id() === $bounty->pengerja_id, 403);
-
+        abort_unless($bounty->status === 'dikerjakan', 422, 'Hasil hanya bisa diserahkan saat bounty dikerjakan.');
+        abort_unless($bounty->status === 'diserahkan', 422, 'Hasil belum diserahkan.');
+        
         $data = $request->validate([
             'hasil_link' => ['nullable', 'url'],
             'hasil_catatan' => ['required', 'min:10'],
