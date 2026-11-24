@@ -9,6 +9,8 @@
         };
         $bisaPilih = $saya === $bounty->pembuat_id && $bounty->status === 'terbuka';
         $bisaTawar = $bounty->status === 'terbuka' && $saya !== $bounty->pembuat_id;
+        $bisaBatal = $saya === $bounty->pembuat_id && $bounty->status === 'terbuka';
+        $bisaBukaUlang = $saya === $bounty->pembuat_id && $bounty->status === 'dikerjakan' && $sisaHari < 0;
     @endphp
 
     <x-slot name="header">
@@ -21,6 +23,24 @@
     <div class="mx-auto max-w-3xl space-y-6 px-6 py-8">
         @if (session('sukses'))
             <div class="rounded-lg bg-green-50 p-3 text-sm text-green-800">{{ session('sukses') }}</div>
+        @endif
+
+        @if ($bisaBatal || $bisaBukaUlang)
+            <div class="flex flex-wrap gap-3">
+                @if ($bisaBatal)
+                    <form method="POST" action="{{ route('bounties.batal', $bounty) }}" onsubmit="return confirm('Batalkan bounty ini?')">
+                        @csrf
+                        <button type="submit" class="rounded-lg border border-red-300 px-4 py-2 text-sm font-semibold text-red-700">Batalkan bounty</button>
+                    </form>
+                @endif
+
+                @if ($bisaBukaUlang)
+                    <form method="POST" action="{{ route('bounties.buka_ulang', $bounty) }}" onsubmit="return confirm('Lepas pengerja dan buka ulang bounty ini?')">
+                        @csrf
+                        <button type="submit" class="rounded-lg border border-[#0F766E] px-4 py-2 text-sm font-semibold text-[#0F766E]">Buka ulang bounty</button>
+                    </form>
+                @endif
+            </div>
         @endif
 
         <section class="rounded-2xl bg-white p-6 shadow-sm">
