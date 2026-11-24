@@ -135,7 +135,7 @@ class BountyController extends Controller
         abort_unless(Auth::id() === $bounty->pengerja_id, 403);
         abort_unless($bounty->status === 'dikerjakan', 422, 'Hasil hanya bisa diserahkan saat bounty dikerjakan.');
         abort_unless($bounty->status === 'diserahkan', 422, 'Hasil belum diserahkan.');
-        
+
         $data = $request->validate([
             'hasil_link' => ['nullable', 'url'],
             'hasil_catatan' => ['required', 'min:10'],
@@ -186,6 +186,32 @@ class BountyController extends Controller
         $bounty->pindahStatus('selesai');
 
         return redirect()->route('bounties.show', $bounty)->with('sukses', 'Bounty selesai.');
+    }
+
+    public function batal(Bounty $bounty)
+    {
+        abort_unless(Auth::id() === $bounty->pembuat_id, 403);
+        abort_unless($bounty->status === 'terbuka', 422, 'Hanya bounty terbuka yang bisa dibatalkan.');
+
+        $bounty->pindahStatus('dibatalkan');
+
+        return back()->with('sukses', 'Bounty dibatalkan.');
+    }
+
+    public function bukaUlang(Bounty $bounty)
+    {
+        abort_unless(Auth::id() === $bounty->pembuat_id, 403);
+        abort_unless($bounty->status === 'dikerjakan', 422, 'Hanya bounty yang sedang dikerjakan yang bisa dibuka ulang.');
+        abort_unless(now()->startOfDay()->gt($bounty->tenggat), 422, 'Tenggat belum lewat.');
+
+        DB::transaction(function () use ($bounty) {
+            $bounty->tawaran()->where('status', 'diterima')->update(['status' => 'ditolak']);
+            $bounty->pengerja_id = null;
+            $bounty->harga_deal = null;
+            $bounty->pindahStatus('terbuka');
+        });
+
+        return back()->with('sukses', 'Bounty dibuka ulang. Pengerja sebelumnya dilepas.');
     }
 
     public function dashboard()

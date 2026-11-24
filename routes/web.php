@@ -23,6 +23,9 @@ Route::middleware('auth')->group(function () {
     Route::post('/bounties/{bounty}/terima', [BountyController::class, 'terima'])->name('bounties.terima');
     Route::post('/bounties/{bounty}/otp', [BountyController::class, 'otp'])->name('bounties.otp');
 
+    Route::post('/bounties/{bounty}/batal', [BountyController::class, 'batal'])->name('bounties.batal');
+    Route::post('/bounties/{bounty}/buka-ulang', [BountyController::class, 'bukaUlang'])->name('bounties.buka_ulang');
+
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
