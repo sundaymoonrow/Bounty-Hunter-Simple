@@ -18,6 +18,11 @@
                     <x-nav-link :href="route('bounties.index')" :active="request()->routeIs('bounties.*')">
                         Bounty
                     </x-nav-link>
+                    @if (auth()->user()->role === 'admin')
+                        <x-nav-link :href="route('admin.users')" :active="request()->routeIs('admin.users')">
+                            Persetujuan
+                        </x-nav-link>
+                    @endif
                 </div>
             </div>
 
@@ -76,6 +81,11 @@
             <x-responsive-nav-link :href="route('bounties.index')" :active="request()->routeIs('bounties.*')">
                 Bounty
             </x-responsive-nav-link>
+            @if (auth()->user()->role === 'admin')
+                <x-responsive-nav-link :href="route('admin.users')" :active="request()->routeIs('admin.users')">
+                    Persetujuan
+                </x-responsive-nav-link>
+            @endif
         </div>
 
         <!-- Responsive Settings Options -->

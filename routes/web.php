@@ -1,6 +1,8 @@
 <?php
 
+use App\Http\Controllers\AdminController;
 use App\Http\Controllers\BountyController;
+use App\Http\Controllers\PenggunaController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
@@ -9,7 +11,17 @@ Route::get('/', function () {
     return Auth::check() ? redirect()->route('bounties.index') : view('welcome');
 });
 
-Route::middleware('auth')->group(function () {
+Route::middleware('auth')->get('/menunggu', function () {
+    $user = auth()->user();
+
+    if ($user->approved_at !== null || $user->role === 'admin') {
+        return redirect()->route('bounties.index');
+    }
+
+    return view('bounty.menunggu');
+})->name('menunggu');
+
+Route::middleware(['auth', 'disetujui'])->group(function () {
     Route::get('/dashboard', [BountyController::class, 'dashboard'])->name('dashboard');
 
     Route::get('/bounties', [BountyController::class, 'index'])->name('bounties.index');
@@ -22,13 +34,23 @@ Route::middleware('auth')->group(function () {
     Route::post('/bounties/{bounty}/serah', [BountyController::class, 'serah'])->name('bounties.serah');
     Route::post('/bounties/{bounty}/terima', [BountyController::class, 'terima'])->name('bounties.terima');
     Route::post('/bounties/{bounty}/otp', [BountyController::class, 'otp'])->name('bounties.otp');
-
     Route::post('/bounties/{bounty}/batal', [BountyController::class, 'batal'])->name('bounties.batal');
     Route::post('/bounties/{bounty}/buka-ulang', [BountyController::class, 'bukaUlang'])->name('bounties.buka_ulang');
+    Route::post('/bounties/{bounty}/sengketa', [BountyController::class, 'sengketa'])->name('bounties.sengketa');
+    Route::post('/bounties/{bounty}/ulasan', [BountyController::class, 'ulasan'])->name('bounties.ulasan');
+
+    Route::get('/pengguna/{user}', [PenggunaController::class, 'show'])->name('pengguna.show');
 
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+});
+
+Route::middleware(['auth', 'disetujui', 'admin'])->prefix('admin')->name('admin.')->group(function () {
+    Route::get('/sengketa', [AdminController::class, 'sengketa'])->name('sengketa');
+    Route::post('/sengketa/{bounty}', [AdminController::class, 'putuskan'])->name('putuskan');
+    Route::get('/users', [AdminController::class, 'users'])->name('users');
+    Route::post('/users/{user}/setujui', [AdminController::class, 'setujui'])->name('setujui');
 });
 
 require __DIR__.'/auth.php';
