@@ -105,6 +105,7 @@ class DatabaseSeeder extends Seeder
             'password' => Hash::make('password'),
             'no_wa' => $wa,
             'role' => $role,
+            'approved_at' => now(),
         ]);
     }
 

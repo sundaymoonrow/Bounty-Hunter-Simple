@@ -16,6 +16,13 @@
             <x-input-error :messages="$errors->get('email')" class="mt-2" />
         </div>
 
+        <!-- Nomor WhatsApp -->
+        <div class="mt-4">
+            <x-input-label for="no_wa" value="Nomor WhatsApp" />
+            <x-text-input id="no_wa" class="block mt-1 w-full" type="text" name="no_wa" :value="old('no_wa')" required placeholder="08123456789" />
+            <x-input-error :messages="$errors->get('no_wa')" class="mt-2" />
+        </div>
+
         <!-- Password -->
         <div class="mt-4">
             <x-input-label for="password" :value="__('Password')" />
