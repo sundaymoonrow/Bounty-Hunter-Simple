@@ -5,6 +5,7 @@ namespace Database\Seeders;
 use App\Models\Bounty;
 use App\Models\Tawaran;
 use App\Models\User;
+use App\Models\Ulasan;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
 
@@ -45,13 +46,22 @@ class DatabaseSeeder extends Seeder
         Tawaran::create(['bounty_id' => $poster->id, 'penawar_id' => $rani->id, 'harga' => 65000, 'lama_hari' => 3, 'catatan' => 'Pernah buat poster OSIS.', 'status' => 'menunggu']);
         Tawaran::create(['bounty_id' => $poster->id, 'penawar_id' => $bagus->id, 'harga' => 50000, 'lama_hari' => 4, 'catatan' => 'Siap kirim contoh karya.', 'status' => 'menunggu']);
 
-        $this->buatBounty([
+        $video = $this->buatBounty([
             'pembuat_id' => $dimas->id,
             'pengerja_id' => $rani->id,
             'judul' => 'Edit video profil sekolah',
             'kategori' => 'Edit video',
             'harga_deal' => 90000,
             'status' => 'dikerjakan',
+        ]);
+
+        Tawaran::create([
+            'bounty_id' => $video->id,
+            'penawar_id' => $rani->id,
+            'harga' => 90000,
+            'lama_hari' => 3,
+            'catatan' => 'Siap mengerjakan sesuai brief.',
+            'status' => 'diterima',
         ]);
 
         $this->buatBounty([
@@ -95,6 +105,31 @@ class DatabaseSeeder extends Seeder
             'status' => 'sengketa',
             'alasan_sengketa' => 'Hasil sudah diterima tapi kode OTP belum diberikan.',
         ]);
+
+        $selesaiContoh = [
+            [$dimas, 'Desain poster lomba kelas', 'Desain grafis', 5, 'Rapi dan tepat waktu.'],
+            [$bagus, 'Foto dokumentasi bazar', 'Foto dan dokumentasi', 4, 'Hasil bagus.'],
+            [$ayu, 'Ketik notulen rapat', 'Ketik dan rapikan dokumen', 5, 'Komunikatif dan cepat.'],
+        ];
+
+        foreach ($selesaiContoh as [$pembuat, $judul, $kategori, $bintang, $komentar]) {
+            $b = $this->buatBounty([
+                'pembuat_id' => $pembuat->id,
+                'pengerja_id' => $rani->id,
+                'judul' => $judul,
+                'kategori' => $kategori,
+                'harga_deal' => 50000,
+                'status' => 'selesai',
+            ]);
+
+            Ulasan::create([
+                'bounty_id' => $b->id,
+                'dari_id' => $pembuat->id,
+                'untuk_id' => $rani->id,
+                'bintang' => $bintang,
+                'komentar' => $komentar,
+            ]);
+        }
     }
 
     private function buatUser($nama, $email, $wa, $role = 'member')
