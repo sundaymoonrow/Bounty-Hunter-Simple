@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Bounty;
+use App\Models\Ulasan;
 use App\Models\Tawaran;
 use App\Models\User;
 use Illuminate\Http\Request;
@@ -212,6 +213,49 @@ class BountyController extends Controller
         });
 
         return back()->with('sukses', 'Bounty dibuka ulang. Pengerja sebelumnya dilepas.');
+    }
+
+    public function sengketa(Request $request, Bounty $bounty)
+    {
+        abort_unless(in_array(Auth::id(), [$bounty->pembuat_id, $bounty->pengerja_id], true), 403);
+        abort_unless($bounty->bisaPindah('sengketa'), 422, 'Sengketa tidak bisa diajukan pada status ini.');
+
+        $data = $request->validate([
+            'alasan' => ['required', 'string', 'min:10', 'max:1000'],
+        ], [
+            'alasan.required' => 'Alasan sengketa wajib diisi.',
+            'alasan.min' => 'Alasan minimal 10 karakter.',
+        ]);
+
+        $bounty->alasan_sengketa = $data['alasan'];
+        $bounty->pindahStatus('sengketa');
+
+        return back()->with('sukses', 'Sengketa diajukan. Admin akan meninjau.');
+    }
+
+    public function ulasan(Request $request, Bounty $bounty)
+    {
+        abort_unless($bounty->status === 'selesai', 422, 'Ulasan hanya bisa diberikan setelah bounty selesai.');
+        abort_unless(in_array(Auth::id(), [$bounty->pembuat_id, $bounty->pengerja_id], true), 403);
+
+        if ($bounty->ulasan()->where('dari_id', Auth::id())->exists()) {
+            return back()->withErrors(['bintang' => 'Kamu sudah memberi ulasan untuk bounty ini.']);
+        }
+
+        $data = $request->validate([
+            'bintang' => ['required', 'integer', 'between:1,5'],
+            'komentar' => ['nullable', 'string', 'max:500'],
+        ]);
+
+        $untuk = Auth::id() === $bounty->pembuat_id ? $bounty->pengerja_id : $bounty->pembuat_id;
+
+        Ulasan::create($data + [
+            'bounty_id' => $bounty->id,
+            'dari_id' => Auth::id(),
+            'untuk_id' => $untuk,
+        ]);
+
+        return back()->with('sukses', 'Ulasan tersimpan. Terima kasih.');
     }
 
     public function dashboard()
