@@ -221,6 +221,7 @@ class BountyController extends Controller
 
         $dibuat = Auth::user()->bountyDibuat()->with('tawaran')->latest()->get();
         $dikerjakan = Auth::user()->bountyDikerjakan()->latest()->get();
+        
 
         return view('dashboard', compact('dibuat', 'dikerjakan'));
     }

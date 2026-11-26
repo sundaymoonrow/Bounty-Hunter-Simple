@@ -30,6 +30,11 @@ class Bounty extends Model
         return $this->hasMany(Tawaran::class);
     }
 
+    public function ulasan()
+    {
+        return $this->hasMany(Ulasan::class);
+    }
+
     public function bisaPindah($baru)
     {
         $aturan = [

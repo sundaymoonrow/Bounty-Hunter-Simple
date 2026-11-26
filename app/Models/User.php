@@ -41,6 +41,11 @@ class User extends Authenticatable
         return $this->hasMany(Bounty::class, 'pengerja_id');
     }
 
+    public function ulasanDiterima()
+    {
+        return $this->hasMany(Ulasan::class, 'untuk_id');
+    }
+    
     public function tawaran()
     {
         return $this->hasMany(Tawaran::class, 'penawar_id');
