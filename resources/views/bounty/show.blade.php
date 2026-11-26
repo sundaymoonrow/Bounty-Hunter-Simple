@@ -56,10 +56,10 @@
         <section class="space-y-2 rounded-2xl bg-white p-6 shadow-sm">
             <p>Budget maksimal: <strong>Rp{{ number_format($bounty->budget, 0, ',', '.') }}</strong></p>
             <p>Tenggat: <strong>{{ $bounty->tenggat->format('d M Y') }}</strong> ({{ $sisaTeks }})</p>
-            <p>Dibuat oleh: <strong>{{ $bounty->pembuat->name }}</strong></p>
+            <p>Dibuat oleh: <a href="{{ route('pengguna.show', $bounty->pembuat) }}" class="font-semibold text-[#0F766E]">{{ $bounty->pembuat->name }}</a></p>
 
             @if ($bounty->pengerja)
-                <p>Dikerjakan oleh: <strong>{{ $bounty->pengerja->name }}</strong></p>
+                <p>Dikerjakan oleh: <a href="{{ route('pengguna.show', $bounty->pengerja) }}" class="font-semibold text-[#0F766E]">{{ $bounty->pengerja->name }}</a></p>
             @endif
 
             @if ($bounty->pengerja && $saya === $bounty->pembuat_id)
