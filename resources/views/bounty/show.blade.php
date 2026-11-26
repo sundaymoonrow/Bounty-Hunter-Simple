@@ -9,6 +9,8 @@
         };
         $bisaPilih = $saya === $bounty->pembuat_id && $bounty->status === 'terbuka';
         $bisaTawar = $bounty->status === 'terbuka' && $saya !== $bounty->pembuat_id;
+        $pihakTerlibat = in_array($saya, [$bounty->pembuat_id, $bounty->pengerja_id], true);
+        $bisaSengketa = $pihakTerlibat && $bounty->bisaPindah('sengketa');
         $bisaBatal = $saya === $bounty->pembuat_id && $bounty->status === 'terbuka';
         $bisaBukaUlang = $saya === $bounty->pembuat_id && $bounty->status === 'dikerjakan' && $sisaHari < 0;
     @endphp
@@ -121,5 +123,21 @@
         </section>
 
         @include('bounty.serah', ['bounty' => $bounty])
+        `@if ($bounty->status === 'sengketa')
+            <section class="rounded-2xl border border-amber-200 bg-amber-50 p-6">
+                <h3 class="font-semibold text-amber-900">Sedang ditinjau admin</h3>
+                <p class="mt-1 whitespace-pre-line text-sm text-amber-900">Alasan: {{ $bounty->alasan_sengketa }}</p>
+            </section>
+        @endif
+
+        @if ($bisaSengketa)
+            <form method="POST" action="{{ route('bounties.sengketa', $bounty) }}" class="space-y-3 rounded-2xl bg-white p-6 shadow-sm">
+                @csrf
+                <h3 class="font-semibold">Ajukan sengketa</h3>
+                <textarea name="alasan" rows="3" placeholder="Jelaskan alasanmu (min. 10 huruf)" class="w-full rounded-md border-gray-300">{{ old('alasan') }}</textarea>
+                <x-input-error :messages="$errors->get('alasan')" />
+                <button class="rounded-lg border border-red-300 px-4 py-2 text-sm font-semibold text-red-700">Ajukan sengketa</button>
+            </form>
+        @endif
     </div>
 </x-app-layout>
