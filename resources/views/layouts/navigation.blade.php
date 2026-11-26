@@ -19,6 +19,9 @@
                         Bounty
                     </x-nav-link>
                     @if (auth()->user()->role === 'admin')
+                        <x-nav-link :href="route('admin.sengketa')" :active="request()->routeIs('admin.sengketa')">
+                            Sengketa
+                        </x-nav-link>
                         <x-nav-link :href="route('admin.users')" :active="request()->routeIs('admin.users')">
                             Persetujuan
                         </x-nav-link>
@@ -82,6 +85,9 @@
                 Bounty
             </x-responsive-nav-link>
             @if (auth()->user()->role === 'admin')
+                <x-responsive-nav-link :href="route('admin.sengketa')" :active="request()->routeIs('admin.sengketa')">
+                    Sengketa
+                </x-responsive-nav-link>
                 <x-responsive-nav-link :href="route('admin.users')" :active="request()->routeIs('admin.users')">
                     Persetujuan
                 </x-responsive-nav-link>
