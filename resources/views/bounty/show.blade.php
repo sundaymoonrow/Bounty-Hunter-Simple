@@ -12,7 +12,9 @@
         $bisaBatal = $saya === $bounty->pembuat_id && $bounty->status === 'terbuka';
         $bisaBukaUlang = $saya === $bounty->pembuat_id && $bounty->status === 'dikerjakan' && $sisaHari < 0;
         $pihakTerlibat = in_array($saya, [$bounty->pembuat_id, $bounty->pengerja_id], true);
-        $bisaSengketa = $pihakTerlibat && $bounty->bisaPindah('sengketa');    
+        $bisaSengketa = $pihakTerlibat && $bounty->bisaPindah('sengketa');   
+        $sudahUlas = $pihakTerlibat && $bounty->ulasan()->where('dari_id', $saya)->exists();
+        $bisaUlas = $bounty->status === 'selesai' && $pihakTerlibat && ! $sudahUlas; 
     @endphp
 
     <x-slot name="header">
@@ -138,6 +140,24 @@
                 <x-input-error :messages="$errors->get('alasan')" />
                 <button class="rounded-lg border border-red-300 px-4 py-2 text-sm font-semibold text-red-700">Ajukan sengketa</button>
             </form>
+        @endif
+        
+        @if ($bisaUlas)
+            <form method="POST" action="{{ route('bounties.ulasan', $bounty) }}" class="space-y-3 rounded-2xl bg-white p-6 shadow-sm">
+                @csrf
+                <h3 class="font-semibold">Beri ulasan</h3>
+                <select name="bintang" class="rounded-md border-gray-300">
+                    @for ($i = 5; $i >= 1; $i--)
+                        <option value="{{ $i }}" @selected(old('bintang') == $i)>{{ $i }} bintang</option>
+                    @endfor
+                </select>
+                <textarea name="komentar" rows="2" placeholder="Komentar (boleh kosong)" class="w-full rounded-md border-gray-300">{{ old('komentar') }}</textarea>
+                <x-input-error :messages="$errors->get('bintang')" />
+                <x-input-error :messages="$errors->get('komentar')" />
+                <button class="rounded-lg bg-[#0F766E] px-4 py-2 text-sm font-semibold text-white">Kirim ulasan</button>
+            </form>
+        @elseif ($sudahUlas)
+            <p class="rounded-lg bg-stone-50 p-3 text-sm text-stone-600">Kamu sudah memberi ulasan untuk bounty ini.</p>
         @endif
     </div>
 </x-app-layout>
