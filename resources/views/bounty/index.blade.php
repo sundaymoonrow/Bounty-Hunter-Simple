@@ -1,22 +1,76 @@
 <x-app-layout>
-    <x-slot name="header">
-        <div class="flex items-center justify-between">
-            <h2 class="text-xl font-semibold text-gray-800">Bounty terbuka</h2>
-            <a href="{{ route('bounties.create') }}" class="rounded-lg bg-teal-700 px-4 py-2 text-white">Buat bounty</a>
+    <section class="bg-gradient-to-br from-teal-800 to-teal-700 text-white">
+        <div class="mx-auto grid max-w-6xl items-center gap-10 px-6 py-14 md:grid-cols-[1fr_auto] md:py-16">
+            <div>
+                <h1 class="max-w-xl font-display text-4xl font-bold leading-tight md:text-5xl">
+                    Butuh bantuan? Pasang bounty, biarkan teman sekolah menawar.
+                </h1>
+                <p class="mt-5 max-w-xl text-teal-50/90">
+                    Desain poster, edit video, foto acara. Bayar langsung setelah hasil diterima dengan kode OTP.
+                </p>
+
+                <div class="mt-8 flex flex-wrap gap-3">
+                    <a href="#daftar-bounty" class="rounded-xl bg-amber-400 px-5 py-3 text-sm font-semibold text-stone-900 hover:bg-amber-300">Lihat bounty terbuka</a>
+                    <a href="{{ route('cara-kerja') }}" class="rounded-xl border border-white/60 px-5 py-3 text-sm font-semibold hover:bg-white/10">Cara kerjanya</a>
+                </div>
+
+                <dl class="mt-10 flex gap-10">
+                    <div>
+                        <dt class="text-sm text-teal-100">Terbuka</dt>
+                        <dd class="font-display text-2xl font-bold">{{ $terbuka }}</dd>
+                    </div>
+                    <div>
+                        <dt class="text-sm text-teal-100">Selesai</dt>
+                        <dd class="font-display text-2xl font-bold">{{ $selesai }}</dd>
+                    </div>
+                    <div>
+                        <dt class="text-sm text-teal-100">Anggota</dt>
+                        <dd class="font-display text-2xl font-bold">{{ $anggota }}</dd>
+                    </div>
+                </dl>
+            </div>
+
+            @if ($budgetTerendah)
+                <div class="relative mx-auto hidden h-64 w-64 items-center justify-center md:flex">
+                    <span class="absolute inset-0 rounded-full bg-white/10"></span>
+                    <span class="absolute inset-7 rounded-full bg-white/10"></span>
+                    <div class="relative flex h-44 w-44 flex-col items-center justify-center rounded-full bg-amber-400 text-stone-900 shadow-lg">
+                        <span class="text-sm font-medium">mulai dari</span>
+                        <span class="font-display text-3xl font-bold">Rp{{ number_format(intdiv($budgetTerendah, 1000), 0, ',', '.') }}rb</span>
+                    </div>
+                </div>
+            @endif
         </div>
-    </x-slot>
+    </section>
 
-    <div class="mx-auto max-w-6xl px-4 py-8">
-        @if ($bounties->isEmpty())
-            <p class="text-gray-600">Belum ada bounty terbuka.</p>
-        @endif
+    <section id="daftar-bounty" class="mx-auto max-w-6xl px-6 py-8">
+        <div class="flex flex-wrap gap-2">
+            <a href="{{ route('bounties.index') }}"
+               class="rounded-full border px-4 py-1.5 text-sm font-medium {{ $kategoriAktif === null ? 'border-teal-600 bg-teal-100 text-teal-800' : 'border-stone-300 bg-white text-stone-700 hover:border-stone-400' }}">
+                Semua
+            </a>
 
-        <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            @foreach ($bounties as $bounty)
-                <a href="{{ route('bounties.show', $bounty) }}">
-                    @include('bounty.kartu', ['bounty' => $bounty])
+            @foreach ($kategoriChip as $nilai => $label)
+                <a href="{{ route('bounties.index', ['kategori' => $nilai]) }}"
+                   class="rounded-full border px-4 py-1.5 text-sm font-medium {{ $kategoriAktif === $nilai ? 'border-teal-600 bg-teal-100 text-teal-800' : 'border-stone-300 bg-white text-stone-700 hover:border-stone-400' }}">
+                    {{ $label }}
                 </a>
             @endforeach
         </div>
-    </div>
+
+        @if ($bounties->isEmpty())
+            <div class="mt-8 rounded-2xl border border-dashed border-stone-300 bg-white p-10 text-center">
+                <p class="font-display text-lg font-semibold">Belum ada bounty terbuka di sini.</p>
+                <p class="mt-1 text-sm text-stone-600">Coba kategori lain, atau pasang bounty pertama.</p>
+            </div>
+        @else
+            <div class="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                @foreach ($bounties as $bounty)
+                    <a href="{{ route('bounties.show', $bounty) }}" class="group block">
+                        @include('bounty.kartu', ['bounty' => $bounty])
+                    </a>
+                @endforeach
+            </div>
+        @endif
+    </section>
 </x-app-layout>

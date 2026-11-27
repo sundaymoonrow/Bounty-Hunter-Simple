@@ -1,3 +1,22 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+@layer components {
+    /* Kartu putih yang terasa seperti kertas tempel di papan. */
+    .kartu {
+        @apply rounded-2xl bg-white p-6 shadow-kartu ring-1 ring-stone-900/5;
+    }
+
+    /* Banner teal untuk judul halaman. */
+    .kartu-hero {
+        @apply rounded-2xl bg-gradient-to-br from-teal-800 to-teal-700 p-7 text-white shadow-kartu-lg;
+    }
+
+    /* Latar krem dengan titik halus, seperti papan pengumuman. */
+    .bg-papan {
+        background-color: #F5F1EA;
+        background-image: radial-gradient(rgba(28, 25, 23, 0.12) 1px, transparent 1px);
+        background-size: 22px 22px;
+    }
+}

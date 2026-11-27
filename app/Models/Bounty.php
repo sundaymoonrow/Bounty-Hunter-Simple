@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 class Bounty extends Model
 {
     protected $fillable = [
-        'pembuat_id', 'pengerja_id', 'judul', 'deskripsi', 'kategori', 'budget', 'harga_deal', 'tenggat', 'status', 'hasil_link', 'kode_otp', 'hasil_catatan', 'otp_berlaku_sampai', 'otp_salah', 'alasan_sengketa',
+        'pembuat_id', 'pengerja_id', 'judul', 'deskripsi', 'kriteria', 'kategori', 'budget', 'harga_deal', 'tenggat', 'status', 'hasil_link', 'kode_otp', 'hasil_catatan', 'otp_berlaku_sampai', 'otp_salah', 'alasan_sengketa',
     ];
 
     protected $casts = [
@@ -35,10 +35,18 @@ class Bounty extends Model
         return $this->hasMany(Ulasan::class);
     }
 
+        /** Tandai bounty terbuka yang tenggatnya sudah lewat sebagai kedaluwarsa. */
+    public static function kedaluwarsakanYangLewat(): void
+    {
+        static::where('status', 'terbuka')
+            ->where('tenggat', '<', now()->toDateString())
+            ->update(['status' => 'kedaluwarsa']);
+    }
+
     public function bisaPindah($baru)
     {
         $aturan = [
-            'terbuka' => ['dikerjakan', 'dibatalkan'],
+            'terbuka' => ['dikerjakan', 'dibatalkan', 'kedaluwarsa'],
             'dikerjakan' => ['diserahkan', 'terbuka', 'sengketa'],
             'diserahkan' => ['menunggu_otp', 'sengketa'],
             'menunggu_otp' => ['selesai', 'sengketa'],
@@ -46,6 +54,22 @@ class Bounty extends Model
         ];
 
         return in_array($baru, $aturan[$this->status] ?? []);
+    }
+
+        public function sisaHari(): int
+    {
+        return (int) now()->startOfDay()->diffInDays($this->tenggat, false);
+    }
+
+    public function sisaTeks(): string
+    {
+        $hari = $this->sisaHari();
+
+        return match (true) {
+            $hari > 0 => $hari.' hari lagi',
+            $hari === 0 => 'hari ini',
+            default => 'lewat tenggat',
+        };
     }
 
     public function pindahStatus($baru)

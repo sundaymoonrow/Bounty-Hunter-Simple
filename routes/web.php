@@ -21,31 +21,33 @@ Route::middleware('auth')->get('/menunggu', function () {
 
     return view('bounty.menunggu');
     })->name('menunggu');
+    
+Route::view('/cara-kerja', 'cara-kerja')->middleware('auth')->name('cara-kerja');
 
-    Route::middleware(['auth', 'disetujui'])->group(function () {
-        Route::get('/dashboard', [BountyController::class, 'dashboard'])->name('dashboard');
+Route::middleware(['auth', 'disetujui'])->group(function () {
+    Route::get('/dashboard', [BountyController::class, 'dashboard'])->name('dashboard');
 
-        Route::get('/bounties', [BountyController::class, 'index'])->name('bounties.index');
-        Route::get('/bounties/buat', [BountyController::class, 'create'])->name('bounties.create');
-        Route::post('/bounties', [BountyController::class, 'store'])->name('bounties.store');
-        Route::get('/bounties/{bounty}', [BountyController::class, 'show'])->name('bounties.show');
+    Route::get('/bounties', [BountyController::class, 'index'])->name('bounties.index');
+    Route::get('/bounties/buat', [BountyController::class, 'create'])->name('bounties.create');
+    Route::post('/bounties', [BountyController::class, 'store'])->name('bounties.store');
+    Route::get('/bounties/{bounty}', [BountyController::class, 'show'])->name('bounties.show');
 
-        Route::post('/bounties/{bounty}/tawar', [BountyController::class, 'tawar'])->name('bounties.tawar');
-        Route::post('/bounties/{bounty}/pilih/{tawaran}', [BountyController::class, 'pilih'])->name('bounties.pilih');
-        Route::post('/bounties/{bounty}/serah', [BountyController::class, 'serah'])->name('bounties.serah');
-        Route::post('/bounties/{bounty}/terima', [BountyController::class, 'terima'])->name('bounties.terima');
-        Route::post('/bounties/{bounty}/otp', [BountyController::class, 'otp'])->name('bounties.otp');
-        Route::post('/bounties/{bounty}/batal', [BountyController::class, 'batal'])->name('bounties.batal');
-        Route::post('/bounties/{bounty}/buka-ulang', [BountyController::class, 'bukaUlang'])->name('bounties.buka_ulang');
-        Route::post('/bounties/{bounty}/sengketa', [BountyController::class, 'sengketa'])->name('bounties.sengketa');
-        Route::post('/bounties/{bounty}/ulasan', [BountyController::class, 'ulasan'])->name('bounties.ulasan');
+    Route::post('/bounties/{bounty}/tawar', [BountyController::class, 'tawar'])->name('bounties.tawar');
+    Route::post('/bounties/{bounty}/pilih/{tawaran}', [BountyController::class, 'pilih'])->name('bounties.pilih');
+    Route::post('/bounties/{bounty}/serah', [BountyController::class, 'serah'])->name('bounties.serah');
+    Route::post('/bounties/{bounty}/terima', [BountyController::class, 'terima'])->name('bounties.terima');
+    Route::post('/bounties/{bounty}/otp', [BountyController::class, 'otp'])->name('bounties.otp');
+    Route::post('/bounties/{bounty}/batal', [BountyController::class, 'batal'])->name('bounties.batal');
+    Route::post('/bounties/{bounty}/buka-ulang', [BountyController::class, 'bukaUlang'])->name('bounties.buka_ulang');
+    Route::post('/bounties/{bounty}/sengketa', [BountyController::class, 'sengketa'])->name('bounties.sengketa');
+    Route::post('/bounties/{bounty}/ulasan', [BountyController::class, 'ulasan'])->name('bounties.ulasan');
 
-        Route::get('/pengguna/{user}', [PenggunaController::class, 'show'])->name('pengguna.show');
+    Route::get('/pengguna/{user}', [PenggunaController::class, 'show'])->name('pengguna.show');
 
-        Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
-        Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
-        Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
-    });
+    Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
+    Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
+    Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+});
 
 Route::middleware(['auth', 'disetujui', 'admin'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/sengketa', [AdminController::class, 'sengketa'])->name('sengketa');

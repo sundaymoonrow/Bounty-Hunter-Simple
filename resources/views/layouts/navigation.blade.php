@@ -1,122 +1,99 @@
-<nav x-data="{ open: false }" class="bg-white border-b border-gray-100">
-    <!-- Primary Navigation Menu -->
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="flex justify-between h-16">
-            <div class="flex">
-                <!-- Logo -->
-                <div class="shrink-0 flex items-center">
-                    <a href="{{ route('dashboard') }}">
-                        <x-application-logo class="block h-9 w-auto fill-current text-gray-800" />
-                    </a>
-                </div>
+@php
+    $saya = auth()->user();
+    $tautan = fn (bool $aktif) => 'inline-flex h-16 items-center border-b-2 text-sm font-medium transition '
+        .($aktif ? 'border-teal-700 font-semibold text-teal-700' : 'border-transparent text-stone-600 hover:text-stone-900');
+    $tabBawah = fn (bool $aktif) => 'flex flex-col items-center gap-1 py-3 text-xs font-medium '
+        .($aktif ? 'text-teal-700' : 'text-stone-500');
+    $notifAdmin = $notif['persetujuan'] + $notif['sengketa'];
+@endphp
 
-                <!-- Navigation Links -->
-                <div class="hidden space-x-8 sm:-my-px sm:ms-10 sm:flex">
-                    <x-nav-link :href="route('dashboard')" :active="request()->routeIs('dashboard')">
-                        {{ __('Dashboard') }}
-                    </x-nav-link>
-                    <x-nav-link :href="route('bounties.index')" :active="request()->routeIs('bounties.*')">
-                        Bounty
-                    </x-nav-link>
-                    @if (auth()->user()->role === 'admin')
-                        <x-nav-link :href="route('admin.sengketa')" :active="request()->routeIs('admin.sengketa')">
-                            Sengketa
-                        </x-nav-link>
-                        <x-nav-link :href="route('admin.users')" :active="request()->routeIs('admin.users')">
-                            Persetujuan
-                        </x-nav-link>
-                    @endif
-                </div>
-            </div>
+<header class="sticky top-0 z-40 border-b border-stone-200 bg-white/95 backdrop-blur">
+    <div class="mx-auto flex h-16 max-w-6xl items-center justify-between gap-6 px-4 sm:px-6">
+        <x-logo :href="route('bounties.index')" />
 
-            <!-- Settings Dropdown -->
-            <div class="hidden sm:flex sm:items-center sm:ms-6">
-                <x-dropdown align="right" width="48">
+        <nav class="hidden items-center gap-7 md:flex">
+            <a href="{{ route('bounties.index') }}" class="{{ $tautan(request()->routeIs('bounties.*')) }}">Beranda</a>
+
+            <a href="{{ route('dashboard') }}" class="{{ $tautan(request()->routeIs('dashboard')) }}">
+                Dashboard saya
+                <x-badge :jumlah="$notif['tawaran']" />
+            </a>
+
+            @if ($saya->role === 'admin')
+                <x-dropdown align="left" width="w-56">
                     <x-slot name="trigger">
-                        <button class="inline-flex items-center px-3 py-2 border border-transparent text-sm leading-4 font-medium rounded-md text-gray-500 bg-white hover:text-gray-700 focus:outline-none transition ease-in-out duration-150">
-                            <div>{{ Auth::user()->name }}</div>
-
-                            <div class="ms-1">
-                                <svg class="fill-current h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20">
-                                    <path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd" />
-                                </svg>
-                            </div>
+                        <button class="{{ $tautan(request()->routeIs('admin.*')) }} gap-1.5 focus:outline-none">
+                            Admin
+                            <x-badge :jumlah="$notifAdmin" />
+                            <svg class="h-4 w-4 fill-current" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20">
+                                <path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd" />
+                            </svg>
                         </button>
                     </x-slot>
 
                     <x-slot name="content">
-                        <x-dropdown-link :href="route('profile.edit')">
-                            {{ __('Profile') }}
-                        </x-dropdown-link>
+                        <a href="{{ route('admin.sengketa') }}" class="flex items-center justify-between px-4 py-2.5 text-sm text-stone-700 hover:bg-stone-100">
+                            Sengketa <x-badge :jumlah="$notif['sengketa']" class="ms-0" />
+                        </a>
+                        <a href="{{ route('admin.users') }}" class="flex items-center justify-between px-4 py-2.5 text-sm text-stone-700 hover:bg-stone-100">
+                            Persetujuan akun <x-badge :jumlah="$notif['persetujuan']" class="ms-0" />
+                        </a>
+                    </x-slot>
+                </x-dropdown>
+            @endif
+        </nav>
 
-                        <!-- Authentication -->
+        <div class="flex items-center gap-3">
+            <a href="{{ route('bounties.create') }}" class="hidden rounded-xl bg-teal-700 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-teal-800 md:inline-flex">+ Pasang bounty</a>
+            <a href="{{ route('bounties.create') }}" class="rounded-lg bg-teal-700 px-3 py-2 text-xs font-semibold text-white md:hidden">+ Pasang</a>
+
+            <div class="hidden md:block">
+                <x-dropdown align="right" width="48">
+                    <x-slot name="trigger">
+                        <button class="flex items-center rounded-full focus:outline-none focus:ring-2 focus:ring-teal-600 focus:ring-offset-2">
+                            <x-avatar :nama="$saya->name" />
+                        </button>
+                    </x-slot>
+
+                    <x-slot name="content">
+                        <div class="border-b border-stone-100 px-4 py-3">
+                            <p class="text-sm font-semibold text-stone-800">{{ $saya->name }}</p>
+                            <p class="text-xs text-stone-500">{{ $saya->email }}</p>
+                        </div>
+
+                        <x-dropdown-link :href="route('cara-kerja')">Cara kerja</x-dropdown-link>
+                        <x-dropdown-link :href="route('profile.edit')">Profil</x-dropdown-link>
+
                         <form method="POST" action="{{ route('logout') }}">
                             @csrf
-
-                            <x-dropdown-link :href="route('logout')"
-                                    onclick="event.preventDefault();
-                                                this.closest('form').submit();">
-                                {{ __('Log Out') }}
+                            <x-dropdown-link :href="route('logout')" onclick="event.preventDefault(); this.closest('form').submit();">
+                                Keluar
                             </x-dropdown-link>
                         </form>
                     </x-slot>
                 </x-dropdown>
             </div>
 
-            <!-- Hamburger -->
-            <div class="-me-2 flex items-center sm:hidden">
-                <button @click="open = ! open" class="inline-flex items-center justify-center p-2 rounded-md text-gray-400 hover:text-gray-500 hover:bg-gray-100 focus:outline-none focus:bg-gray-100 focus:text-gray-500 transition duration-150 ease-in-out">
-                    <svg class="h-6 w-6" stroke="currentColor" fill="none" viewBox="0 0 24 24">
-                        <path :class="{'hidden': open, 'inline-flex': ! open }" class="inline-flex" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
-                        <path :class="{'hidden': ! open, 'inline-flex': open }" class="hidden" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
-                    </svg>
-                </button>
-            </div>
+            <form method="POST" action="{{ route('logout') }}" class="md:hidden">
+                @csrf
+                <button type="submit" class="text-sm font-medium text-stone-600">Keluar</button>
+            </form>
         </div>
     </div>
+</header>
 
-    <!-- Responsive Navigation Menu -->
-    <div :class="{'block': open, 'hidden': ! open}" class="hidden sm:hidden">
-        <div class="pt-2 pb-3 space-y-1">
-            <x-responsive-nav-link :href="route('dashboard')" :active="request()->routeIs('dashboard')">
-                {{ __('Dashboard') }}
-            </x-responsive-nav-link>
-            <x-responsive-nav-link :href="route('bounties.index')" :active="request()->routeIs('bounties.*')">
-                Bounty
-            </x-responsive-nav-link>
-            @if (auth()->user()->role === 'admin')
-                <x-responsive-nav-link :href="route('admin.sengketa')" :active="request()->routeIs('admin.sengketa')">
-                    Sengketa
-                </x-responsive-nav-link>
-                <x-responsive-nav-link :href="route('admin.users')" :active="request()->routeIs('admin.users')">
-                    Persetujuan
-                </x-responsive-nav-link>
-            @endif
-        </div>
+<nav class="fixed inset-x-0 bottom-0 z-40 grid {{ $saya->role === 'admin' ? 'grid-cols-4' : 'grid-cols-3' }} border-t border-stone-200 bg-white md:hidden">
+    <a href="{{ route('bounties.index') }}" class="{{ $tabBawah(request()->routeIs('bounties.*')) }}">Beranda</a>
 
-        <!-- Responsive Settings Options -->
-        <div class="pt-4 pb-1 border-t border-gray-200">
-            <div class="px-4">
-                <div class="font-medium text-base text-gray-800">{{ Auth::user()->name }}</div>
-                <div class="font-medium text-sm text-gray-500">{{ Auth::user()->email }}</div>
-            </div>
+    <a href="{{ route('dashboard') }}" class="{{ $tabBawah(request()->routeIs('dashboard')) }}">
+        <span class="inline-flex items-center">Dashboard <x-badge :jumlah="$notif['tawaran']" /></span>
+    </a>
 
-            <div class="mt-3 space-y-1">
-                <x-responsive-nav-link :href="route('profile.edit')">
-                    {{ __('Profile') }}
-                </x-responsive-nav-link>
+    @if ($saya->role === 'admin')
+        <a href="{{ route('admin.sengketa') }}" class="{{ $tabBawah(request()->routeIs('admin.*')) }}">
+            <span class="inline-flex items-center">Admin <x-badge :jumlah="$notifAdmin" /></span>
+        </a>
+    @endif
 
-                <!-- Authentication -->
-                <form method="POST" action="{{ route('logout') }}">
-                    @csrf
-
-                    <x-responsive-nav-link :href="route('logout')"
-                            onclick="event.preventDefault();
-                                        this.closest('form').submit();">
-                        {{ __('Log Out') }}
-                    </x-responsive-nav-link>
-                </form>
-            </div>
-        </div>
-    </div>
+    <a href="{{ route('profile.edit') }}" class="{{ $tabBawah(request()->routeIs('profile.*')) }}">Profil</a>
 </nav>
