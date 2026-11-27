@@ -22,19 +22,40 @@ class BountyController extends Controller
         'Les dan bimbingan',
     ];
 
+    private const KATEGORI_SINGKAT = [
+    'Desain grafis' => 'Desain grafis',
+    'Edit video' => 'Edit video',
+    'Foto dan dokumentasi' => 'Foto & dokumentasi',
+    'Ketik dan rapikan dokumen' => 'Ketik dokumen',
+    'Bantuan teknis ekskul' => 'Bantuan teknis',
+    'Les dan bimbingan' => 'Les',
+    ];
+
     private const KATA_TERLARANG = ['joki', 'kerjakan tugas', 'contek', 'ujian'];
 
-    public function index()
+    public function index(Request $request)
     {
+        Bounty::kedaluwarsakanYangLewat();
+
+        $kategoriAktif = $request->query('kategori');
+        $kategoriAktif = in_array($kategoriAktif, self::KATEGORI, true) ? $kategoriAktif : null;
+
         $bounties = Bounty::with(['pembuat', 'tawaran'])
             ->where('status', 'terbuka')
+            ->when($kategoriAktif, fn ($q) => $q->where('kategori', $kategoriAktif))
             ->latest()
             ->get();
 
-        $selesai = Bounty::where('status', 'selesai')->count();
-        $anggota = User::count();
-
-        return view('bounty.index', compact('bounties', 'selesai', 'anggota'));
+        return view('bounty.index', [
+            'bounties' => $bounties,
+            'kategori' => self::KATEGORI,
+            'kategoriChip' => self::KATEGORI_SINGKAT,
+            'kategoriAktif' => $kategoriAktif,
+            'terbuka' => Bounty::where('status', 'terbuka')->count(),
+            'selesai' => Bounty::where('status', 'selesai')->count(),
+            'anggota' => User::count(),
+            'budgetTerendah' => Bounty::where('status', 'terbuka')->min('budget'),
+        ]);
     }
 
     public function create()
@@ -47,6 +68,7 @@ class BountyController extends Controller
         $data = $request->validate([
             'judul' => ['required', 'max:120'],
             'deskripsi' => ['required', 'min:20'],
+            'kriteria' => ['nullable', 'max:500'],
             'kategori' => ['required', Rule::in(self::KATEGORI)],
             'budget' => ['required', 'integer', 'min:1000', 'max:100000'],
             'tenggat' => ['required', 'date', 'after:today'],
@@ -76,16 +98,24 @@ class BountyController extends Controller
 
     public function show(Bounty $bounty)
     {
+        Bounty::kedaluwarsakanYangLewat();
+        $bounty->refresh();
         $bounty->load(['pembuat', 'pengerja', 'tawaran.penawar']);
 
-        return view('bounty.show', compact('bounty'));
+        // Pembuat membuka halaman: tawaran yang tadinya baru ditandai sudah dilihat.
+        $tawaranBaru = [];
+        if (Auth::id() === $bounty->pembuat_id) {
+            $tawaranBaru = $bounty->tawaran()->whereNull('dilihat_at')->pluck('id')->all();
+            $bounty->tawaran()->whereNull('dilihat_at')->update(['dilihat_at' => now()]);
+        }
+
+        return view('bounty.show', compact('bounty', 'tawaranBaru'));
     }
 
     public function tawar(Request $request, Bounty $bounty)
     {
         abort_if($bounty->pembuat_id === Auth::id(), 403, 'Tidak bisa menawar bounty sendiri.');
         abort_unless($bounty->status === 'terbuka', 422, 'Bounty ini sudah tidak menerima tawaran.');
-        abort_unless($tawaran->status === 'menunggu', 422, 'Tawaran ini sudah tidak bisa dipilih.');
 
         $data = $request->validate([
             'harga' => ['required', 'integer', 'min:1000', 'max:'.$bounty->budget],
@@ -135,7 +165,6 @@ class BountyController extends Controller
     {
         abort_unless(Auth::id() === $bounty->pengerja_id, 403);
         abort_unless($bounty->status === 'dikerjakan', 422, 'Hasil hanya bisa diserahkan saat bounty dikerjakan.');
-        abort_unless($bounty->status === 'diserahkan', 422, 'Hasil belum diserahkan.');
 
         $data = $request->validate([
             'hasil_link' => ['nullable', 'url'],
@@ -258,14 +287,18 @@ class BountyController extends Controller
         return back()->with('sukses', 'Ulasan tersimpan. Terima kasih.');
     }
 
-    public function dashboard()
+        public function dashboard()
     {
-        /** @var \App\Models\User $user */
-        $user = Auth::user();
+        Bounty::kedaluwarsakanYangLewat();
 
-        $dibuat = Auth::user()->bountyDibuat()->with('tawaran')->latest()->get();
+        $dibuat = Auth::user()->bountyDibuat()
+            ->withCount(['tawaran as tawaran_baru' => fn ($q) => $q
+                ->whereNull('dilihat_at')
+                ->where('status', 'menunggu')])
+            ->latest()
+            ->get();
+
         $dikerjakan = Auth::user()->bountyDikerjakan()->latest()->get();
-        
 
         return view('dashboard', compact('dibuat', 'dikerjakan'));
     }
