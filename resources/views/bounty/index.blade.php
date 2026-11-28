@@ -44,11 +44,25 @@
     </section>
 
     <section id="daftar-bounty" class="mx-auto max-w-6xl px-6 py-8">
-        <div class="flex flex-wrap gap-2">
-            <a href="{{ route('bounties.index', array_filter(['q' => $q, 'urut' => $urut])) }}"
+        <nav class="inline-flex rounded-2xl bg-stone-100 p-1 text-sm font-semibold" aria-label="Pilih daftar bounty">
+            <a href="{{ route('bounties.index', array_filter(['kategori' => $kategoriAktif, 'q' => $q, 'urut' => $urut])) }}"
+               class="rounded-xl px-5 py-2.5 {{ $tampil === 'tersedia' ? 'bg-white text-teal-800 shadow-sm' : 'text-stone-600 hover:text-stone-900' }}">
+                Tersedia <span class="ml-1 rounded-full bg-teal-100 px-2 py-0.5 text-xs text-teal-800">{{ $terbuka }}</span>
+            </a>
+            <a href="{{ route('bounties.index', array_filter(['tampil' => 'selesai', 'kategori' => $kategoriAktif, 'q' => $q, 'urut' => $urut])) }}"
+               class="rounded-xl px-5 py-2.5 {{ $tampil === 'selesai' ? 'bg-white text-stone-900 shadow-sm' : 'text-stone-600 hover:text-stone-900' }}">
+                Sudah selesai <span class="ml-1 rounded-full bg-stone-200 px-2 py-0.5 text-xs text-stone-700">{{ $selesai }}</span>
+            </a>
+        </nav>
+
+        <div class="mt-6 flex flex-wrap gap-2">
+            <a href="{{ route('bounties.index', array_filter(['tampil' => $tampil === 'selesai' ? 'selesai' : null, 'q' => $q, 'urut' => $urut])) }}"
+               class="rounded-full border px-4 py-1.5 text-sm font-medium {{ $kategoriAktif === null ? 'border-teal-600 bg-teal-100 text-teal-800' : 'border-stone-300 bg-white text-stone-700 hover:border-stone-400' }}">
+                Semua
+            </a>
 
             @foreach ($kategoriChip as $nilai => $label)
-                <a href="{{ route('bounties.index', array_filter(['kategori' => $nilai, 'q' => $q, 'urut' => $urut])) }}"
+                <a href="{{ route('bounties.index', array_filter(['tampil' => $tampil === 'selesai' ? 'selesai' : null, 'kategori' => $nilai, 'q' => $q, 'urut' => $urut])) }}"
                    class="rounded-full border px-4 py-1.5 text-sm font-medium {{ $kategoriAktif === $nilai ? 'border-teal-600 bg-teal-100 text-teal-800' : 'border-stone-300 bg-white text-stone-700 hover:border-stone-400' }}">
                     {{ $label }}
                 </a>
@@ -60,8 +74,12 @@
                 <input type="hidden" name="kategori" value="{{ $kategoriAktif }}">
             @endif
 
+            @if ($tampil === 'selesai')
+                <input type="hidden" name="tampil" value="selesai">
+            @endif
+
             <input type="search" name="q" value="{{ $q }}" placeholder="Cari judul, deskripsi, atau kriteria"
-                class="w-full rounded-xl border-stone-300 text-sm focus:border-teal-600 focus:ring-teal-600">
+                   class="w-full rounded-xl border-stone-300 text-sm focus:border-teal-600 focus:ring-teal-600">
 
             <select name="urut" class="rounded-xl border-stone-300 text-sm focus:border-teal-600 focus:ring-teal-600">
                 <option value="terbaru" @selected($urut === 'terbaru')>Terbaru</option>
@@ -72,19 +90,25 @@
             <button type="submit" class="rounded-xl bg-teal-700 px-5 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-teal-800">Terapkan</button>
 
             @if ($q !== '' || $urut !== 'terbaru')
-                <a href="{{ route('bounties.index', array_filter(['kategori' => $kategoriAktif])) }}" class="self-center text-sm font-medium text-stone-600 underline">Reset pencarian</a>
+                <a href="{{ route('bounties.index', array_filter(['tampil' => $tampil === 'selesai' ? 'selesai' : null, 'kategori' => $kategoriAktif])) }}" class="self-center text-sm font-medium text-stone-600 underline">Reset pencarian</a>
             @endif
         </form>
 
+        <div class="mt-8 flex items-center gap-4">
+            <h2 class="font-display text-lg font-semibold text-stone-800">{{ $tampil === 'selesai' ? 'Sudah selesai' : 'Masih tersedia' }}</h2>
+            <span class="h-px flex-1 bg-stone-300"></span>
+            <span class="text-sm text-stone-500">{{ $bounties->count() }} bounty</span>
+        </div>
+
         @if ($bounties->isEmpty())
             <div class="mt-8 rounded-2xl border border-dashed border-stone-300 bg-white p-10 text-center">
-            <p class="font-display text-lg font-semibold">{{ ($q !== '' || $kategoriAktif) ? 'Tidak ada bounty yang cocok.' : 'Belum ada bounty terbuka di sini.' }}</p>
-            <p class="mt-1 text-sm text-stone-600">Coba kategori lain, atau pasang bounty pertama.</p>
+                <p class="font-display text-lg font-semibold">{{ ($q !== '' || $kategoriAktif) ? 'Tidak ada bounty yang cocok.' : ($tampil === 'selesai' ? 'Belum ada bounty yang selesai.' : 'Belum ada bounty terbuka di sini.') }}</p>
+                <p class="mt-1 text-sm text-stone-600">Coba kategori lain, atau pasang bounty pertama.</p>
             </div>
         @else
             <div class="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
                 @foreach ($bounties as $bounty)
-                    <a href="{{ route('bounties.show', $bounty) }}" class="group block">
+                    <a href="{{ route('bounties.show', $bounty) }}" class="group block {{ $tampil === 'selesai' ? 'opacity-80' : '' }}">
                         @include('bounty.kartu', ['bounty' => $bounty])
                     </a>
                 @endforeach
