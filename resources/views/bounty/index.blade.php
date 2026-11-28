@@ -45,23 +45,41 @@
 
     <section id="daftar-bounty" class="mx-auto max-w-6xl px-6 py-8">
         <div class="flex flex-wrap gap-2">
-            <a href="{{ route('bounties.index') }}"
-               class="rounded-full border px-4 py-1.5 text-sm font-medium {{ $kategoriAktif === null ? 'border-teal-600 bg-teal-100 text-teal-800' : 'border-stone-300 bg-white text-stone-700 hover:border-stone-400' }}">
-                Semua
-            </a>
+            <a href="{{ route('bounties.index', array_filter(['q' => $q, 'urut' => $urut])) }}"
 
             @foreach ($kategoriChip as $nilai => $label)
-                <a href="{{ route('bounties.index', ['kategori' => $nilai]) }}"
+                <a href="{{ route('bounties.index', array_filter(['kategori' => $nilai, 'q' => $q, 'urut' => $urut])) }}"
                    class="rounded-full border px-4 py-1.5 text-sm font-medium {{ $kategoriAktif === $nilai ? 'border-teal-600 bg-teal-100 text-teal-800' : 'border-stone-300 bg-white text-stone-700 hover:border-stone-400' }}">
                     {{ $label }}
                 </a>
             @endforeach
         </div>
 
+        <form method="GET" action="{{ route('bounties.index') }}" class="mt-6 grid gap-3 md:grid-cols-[1fr_auto_auto_auto]">
+            @if ($kategoriAktif)
+                <input type="hidden" name="kategori" value="{{ $kategoriAktif }}">
+            @endif
+
+            <input type="search" name="q" value="{{ $q }}" placeholder="Cari judul, deskripsi, atau kriteria"
+                class="w-full rounded-xl border-stone-300 text-sm focus:border-teal-600 focus:ring-teal-600">
+
+            <select name="urut" class="rounded-xl border-stone-300 text-sm focus:border-teal-600 focus:ring-teal-600">
+                <option value="terbaru" @selected($urut === 'terbaru')>Terbaru</option>
+                <option value="budget" @selected($urut === 'budget')>Budget tertinggi</option>
+                <option value="tenggat" @selected($urut === 'tenggat')>Tenggat terdekat</option>
+            </select>
+
+            <button type="submit" class="rounded-xl bg-teal-700 px-5 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-teal-800">Terapkan</button>
+
+            @if ($q !== '' || $urut !== 'terbaru')
+                <a href="{{ route('bounties.index', array_filter(['kategori' => $kategoriAktif])) }}" class="self-center text-sm font-medium text-stone-600 underline">Reset pencarian</a>
+            @endif
+        </form>
+
         @if ($bounties->isEmpty())
             <div class="mt-8 rounded-2xl border border-dashed border-stone-300 bg-white p-10 text-center">
-                <p class="font-display text-lg font-semibold">Belum ada bounty terbuka di sini.</p>
-                <p class="mt-1 text-sm text-stone-600">Coba kategori lain, atau pasang bounty pertama.</p>
+            <p class="font-display text-lg font-semibold">{{ ($q !== '' || $kategoriAktif) ? 'Tidak ada bounty yang cocok.' : 'Belum ada bounty terbuka di sini.' }}</p>
+            <p class="mt-1 text-sm text-stone-600">Coba kategori lain, atau pasang bounty pertama.</p>
             </div>
         @else
             <div class="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">

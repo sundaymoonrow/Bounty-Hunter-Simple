@@ -41,10 +41,23 @@ class BountyController extends Controller
         $kategoriAktif = $request->query('kategori');
         $kategoriAktif = in_array($kategoriAktif, self::KATEGORI, true) ? $kategoriAktif : null;
 
+        $q = trim((string) $request->query('q', ''));
+        $urut = in_array($request->query('urut'), ['terbaru', 'budget', 'tenggat'], true)
+            ? $request->query('urut')
+            : 'terbaru';
+        $like = '%'.addcslashes($q, '%_\\').'%';
+
         $bounties = Bounty::with(['pembuat', 'tawaran'])
             ->where('status', 'terbuka')
-            ->when($kategoriAktif, fn ($q) => $q->where('kategori', $kategoriAktif))
-            ->latest()
+            ->when($kategoriAktif, fn ($query) => $query->where('kategori', $kategoriAktif))
+            ->when($q !== '', fn ($query) => $query->where(function ($w) use ($like) {
+                $w->where('judul', 'like', $like)
+                    ->orWhere('deskripsi', 'like', $like)
+                    ->orWhere('kriteria', 'like', $like);
+            }))
+            ->when($urut === 'budget', fn ($query) => $query->orderByDesc('budget'))
+            ->when($urut === 'tenggat', fn ($query) => $query->orderBy('tenggat'))
+            ->when($urut === 'terbaru', fn ($query) => $query->latest())
             ->get();
 
         return view('bounty.index', [
@@ -52,13 +65,14 @@ class BountyController extends Controller
             'kategori' => self::KATEGORI,
             'kategoriChip' => self::KATEGORI_SINGKAT,
             'kategoriAktif' => $kategoriAktif,
+            'q' => $q,
+            'urut' => $urut,
             'terbuka' => Bounty::where('status', 'terbuka')->count(),
             'selesai' => Bounty::where('status', 'selesai')->count(),
             'anggota' => User::count(),
             'budgetTerendah' => Bounty::where('status', 'terbuka')->min('budget'),
-        ]);
+    ]);
     }
-
     public function create()
     {
         return view('bounty.create', ['kategori' => self::KATEGORI]);
