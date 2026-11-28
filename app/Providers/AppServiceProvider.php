@@ -22,7 +22,11 @@ class AppServiceProvider extends ServiceProvider
         View::composer('layouts.navigation', function ($view) {
             $user = Auth::user();
 
-            $notif = ['tawaran' => 0, 'persetujuan' => 0, 'sengketa' => 0];
+            $notif = ['tawaran' => 0, 'persetujuan' => 0, 'sengketa' => 0, 'pesan' => 0];
+
+            if ($user) {
+                $notif['pesan'] = $user->unreadNotifications()->count();
+            }
 
             if ($user) {
                 // Tawaran yang belum pernah dibuka pembuat, pada bounty miliknya yang masih terbuka.

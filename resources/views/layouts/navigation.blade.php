@@ -44,6 +44,10 @@
         </nav>
 
         <div class="flex items-center gap-3">
+            <a href="{{ route('notifikasi.index') }}" class="relative hidden rounded-full p-2 text-stone-600 hover:bg-stone-100 md:inline-flex" aria-label="Notifikasi">
+                <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.4-1.4A2 2 0 0118 14.2V11a6 6 0 10-12 0v3.2a2 2 0 01-.6 1.4L4 17h5m6 0a3 3 0 11-6 0" /></svg>
+                <x-badge :jumlah="$notif['pesan']" class="absolute -right-1 -top-1" />
+            </a>
             <a href="{{ route('bounties.create') }}" class="hidden rounded-xl bg-teal-700 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-teal-800 md:inline-flex">+ Pasang bounty</a>
             <a href="{{ route('bounties.create') }}" class="rounded-lg bg-teal-700 px-3 py-2 text-xs font-semibold text-white md:hidden">+ Pasang</a>
 

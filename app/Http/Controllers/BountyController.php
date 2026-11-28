@@ -185,6 +185,57 @@ private const KATEGORI_SINGKAT = [
         return back()->with('sukses', 'Pengerja dipilih.');
     }
 
+    public function edit(Bounty $bounty)
+    {
+        abort_unless(Auth::id() === $bounty->pembuat_id, 403);
+        abort_unless($bounty->status === 'terbuka', 422, 'Bounty hanya bisa diedit selama masih terbuka.');
+
+        return view('bounty.edit', [
+            'bounty' => $bounty,
+            'kategori' => self::KATEGORI,
+            'tawaranTertinggi' => (int) $bounty->tawaran()->where('status', 'menunggu')->max('harga'),
+        ]);
+    }
+
+    public function update(Request $request, Bounty $bounty)
+    {
+        abort_unless(Auth::id() === $bounty->pembuat_id, 403);
+        abort_unless($bounty->status === 'terbuka', 422, 'Bounty hanya bisa diedit selama masih terbuka.');
+
+        $tawaranTertinggi = (int) $bounty->tawaran()->where('status', 'menunggu')->max('harga');
+
+        $data = $request->validate([
+            'judul' => ['required', 'max:120'],
+            'deskripsi' => ['required', 'min:20'],
+            'kriteria' => ['nullable', 'max:500'],
+            'kategori' => ['required', Rule::in(self::KATEGORI)],
+            'budget' => ['required', 'integer', 'min:1000', 'max:100000', 'gte:'.$tawaranTertinggi],
+            'tenggat' => ['required', 'date', 'after:today'],
+        ], [
+            'budget.gte' => 'Budget tidak boleh lebih kecil dari tawaran tertinggi yang masih menunggu (Rp'.number_format($tawaranTertinggi, 0, ',', '.').').',
+        ]);
+
+        $teks = strtolower($data['judul'].' '.$data['deskripsi']);
+        foreach (self::KATA_TERLARANG as $kata) {
+            if (str_contains($teks, $kata)) {
+                return back()
+                    ->withErrors(['judul' => 'Bounty melanggar aturan kategori.'])
+                    ->withInput();
+            }
+        }
+
+        $bounty->update([
+            'judul' => $data['judul'],
+            'deskripsi' => $data['deskripsi'],
+            'kriteria' => $data['kriteria'] ?? null,
+            'kategori' => $data['kategori'],
+            'budget' => $data['budget'],
+            'tenggat' => $data['tenggat'],
+        ]);
+
+        return redirect()->route('bounties.show', $bounty)->with('sukses', 'Bounty sudah diperbarui.');
+    }
+
     public function tarik(Bounty $bounty, Tawaran $tawaran)
     {
         abort_unless(Auth::id() === $tawaran->penawar_id, 403);

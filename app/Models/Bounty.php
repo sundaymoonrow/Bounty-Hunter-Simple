@@ -3,7 +3,10 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use App\Observers\BountyObserver;
+use Illuminate\Database\Eloquent\Attributes\ObservedBy;
 
+#[ObservedBy([BountyObserver::class])]
 class Bounty extends Model
 {
     protected $fillable = [
@@ -35,12 +38,18 @@ class Bounty extends Model
         return $this->hasMany(Ulasan::class);
     }
 
+    public function aktivitas()
+    {
+        return $this->hasMany(BountyAktivitas::class)->latest();
+    }
+
         /** Tandai bounty terbuka yang tenggatnya sudah lewat sebagai kedaluwarsa. */
     public static function kedaluwarsakanYangLewat(): void
     {
         static::where('status', 'terbuka')
             ->where('tenggat', '<', now()->toDateString())
-            ->update(['status' => 'kedaluwarsa']);
+            ->get()
+            ->each(fn (self $bounty) => $bounty->update(['status' => 'kedaluwarsa']));
     }
 
     public function bisaPindah($baru)

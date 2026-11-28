@@ -90,6 +90,12 @@
             @endif
         </section>
 
+        @if ($pembuat && $bounty->status === 'terbuka')
+            <div class="flex flex-wrap gap-3">
+                <a href="{{ route('bounties.edit', $bounty) }}" class="rounded-xl border border-stone-300 bg-white px-4 py-2.5 text-sm font-semibold text-stone-800 shadow-sm hover:bg-stone-50">Edit bounty</a>
+            </div>
+        @endif
+
         {{-- Aksi pembuat --}}
         @if ($bisaBatal || $bisaBukaUlang)
             <div class="flex flex-wrap gap-3">
@@ -187,6 +193,23 @@
         </section>
 
         @include('bounty.serah', ['bounty' => $bounty])
+
+        <section class="kartu">
+            <h3 class="font-display text-lg font-semibold text-stone-900">Riwayat bounty</h3>
+            <ol class="mt-4 space-y-3 text-sm">
+                @forelse ($bounty->aktivitas as $a)
+                    <li class="flex gap-3">
+                        <span class="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-teal-600"></span>
+                        <div>
+                            <p class="text-stone-800">{{ $a->keterangan }}</p>
+                            <p class="text-xs text-stone-500">{{ $a->created_at->format('d M Y H:i') }}</p>
+                        </div>
+                    </li>
+                @empty
+                    <li class="text-stone-500">Belum ada aktivitas.</li>
+                @endforelse
+            </ol>
+        </section>
 
         @if ($bounty->status === 'sengketa')
             <section class="rounded-2xl border border-amber-200 bg-amber-50 p-6 shadow-kartu">

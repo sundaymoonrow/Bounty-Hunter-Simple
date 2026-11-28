@@ -4,6 +4,7 @@ use App\Http\Controllers\AdminController;
 use App\Http\Controllers\BountyController;
 use App\Http\Controllers\PenggunaController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\NotifikasiController;
 
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
@@ -31,6 +32,8 @@ Route::middleware(['auth', 'disetujui'])->group(function () {
     Route::get('/bounties/buat', [BountyController::class, 'create'])->name('bounties.create');
     Route::post('/bounties', [BountyController::class, 'store'])->name('bounties.store');
     Route::get('/bounties/{bounty}', [BountyController::class, 'show'])->name('bounties.show');
+    Route::get('/bounties/{bounty}/edit', [BountyController::class, 'edit'])->name('bounties.edit');
+    Route::patch('/bounties/{bounty}', [BountyController::class, 'update'])->name('bounties.update');
     Route::get('/bounties/{bounty}/hasil', [BountyController::class, 'hasil'])->name('bounties.hasil');
 
     Route::post('/bounties/{bounty}/tawar', [BountyController::class, 'tawar'])->name('bounties.tawar');
@@ -45,6 +48,9 @@ Route::middleware(['auth', 'disetujui'])->group(function () {
     Route::post('/bounties/{bounty}/ulasan', [BountyController::class, 'ulasan'])->name('bounties.ulasan');
 
     Route::get('/pengguna/{user}', [PenggunaController::class, 'show'])->name('pengguna.show');
+    Route::get('/notifikasi', [NotifikasiController::class, 'index'])->name('notifikasi.index');
+    Route::get('/notifikasi/{id}', [NotifikasiController::class, 'baca'])->name('notifikasi.baca');
+    Route::post('/notifikasi/baca-semua', [NotifikasiController::class, 'bacaSemua'])->name('notifikasi.baca_semua');
 
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
