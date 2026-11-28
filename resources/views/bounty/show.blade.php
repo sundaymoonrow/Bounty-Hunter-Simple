@@ -101,9 +101,14 @@
                 @endif
 
                 @if ($bisaBukaUlang)
-                    <form method="POST" action="{{ route('bounties.buka_ulang', $bounty) }}" onsubmit="return confirm('Lepas pengerja dan buka ulang bounty ini?')">
+                    <form method="POST" action="{{ route('bounties.buka_ulang', $bounty) }}" onsubmit="return confirm('Lepas pengerja dan buka ulang bounty ini?')" class="flex flex-wrap items-end gap-2">
                         @csrf
+                        <div>
+                            <label for="tenggat_baru" class="block text-xs font-semibold text-stone-600">Tenggat baru</label>
+                            <input id="tenggat_baru" name="tenggat_baru" type="date" min="{{ now()->addDay()->toDateString() }}" value="{{ old('tenggat_baru') }}" required class="mt-1 rounded-xl border-stone-300 text-sm focus:border-teal-600 focus:ring-teal-600">
+                        </div>
                         <button type="submit" class="rounded-xl border border-teal-700 bg-white px-4 py-2.5 text-sm font-semibold text-teal-700 shadow-sm hover:bg-teal-50">Buka ulang bounty</button>
+                        <x-input-error :messages="$errors->get('tenggat_baru')" />
                     </form>
                 @endif
             </div>
@@ -143,6 +148,13 @@
                             <p class="mt-2 text-xs font-semibold text-red-600">Ditolak</p>
                         @elseif ($tawaran->status === 'diterima')
                             <p class="mt-2 text-xs font-semibold text-teal-700">Diterima</p>
+                        @endif
+
+                        @if (auth()->id() === $tawaran->penawar_id && $tawaran->status === 'menunggu' && $bounty->status === 'terbuka')
+                            <form method="POST" action="{{ route('bounties.tarik', [$bounty, $tawaran]) }}" class="mt-3" onsubmit="return confirm('Tarik tawaran ini?')">
+                                @csrf
+                                <button class="rounded-lg border border-stone-300 px-4 py-2 text-sm font-semibold text-stone-700 hover:bg-stone-50">Tarik tawaran</button>
+                            </form>
                         @endif
 
                         @if ($bisaPilih && $tawaran->status === 'menunggu')

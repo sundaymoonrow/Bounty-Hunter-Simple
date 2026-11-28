@@ -185,6 +185,18 @@ private const KATEGORI_SINGKAT = [
         return back()->with('sukses', 'Pengerja dipilih.');
     }
 
+    public function tarik(Bounty $bounty, Tawaran $tawaran)
+    {
+        abort_unless(Auth::id() === $tawaran->penawar_id, 403);
+        abort_unless($tawaran->bounty_id === $bounty->id, 404);
+        abort_unless($tawaran->status === 'menunggu', 422, 'Hanya tawaran yang masih menunggu yang bisa ditarik.');
+        abort_unless($bounty->status === 'terbuka', 422, 'Bounty ini sudah tidak menerima perubahan tawaran.');
+
+        $tawaran->delete();
+
+        return back()->with('sukses', 'Tawaranmu sudah ditarik.');
+    }
+
     public function serah(Request $request, Bounty $bounty)
     {
     abort_unless(Auth::id() === $bounty->pengerja_id, 403);
@@ -273,20 +285,28 @@ private const KATEGORI_SINGKAT = [
         return back()->with('sukses', 'Bounty dibatalkan.');
     }
 
-    public function bukaUlang(Bounty $bounty)
+    public function bukaUlang(Request $request, Bounty $bounty)
     {
         abort_unless(Auth::id() === $bounty->pembuat_id, 403);
         abort_unless($bounty->status === 'dikerjakan', 422, 'Hanya bounty yang sedang dikerjakan yang bisa dibuka ulang.');
         abort_unless(now()->startOfDay()->gt($bounty->tenggat), 422, 'Tenggat belum lewat.');
 
-        DB::transaction(function () use ($bounty) {
+        $data = $request->validate([
+            'tenggat_baru' => ['required', 'date', 'after:today'],
+        ], [
+            'tenggat_baru.required' => 'Tenggat baru wajib diisi.',
+            'tenggat_baru.after' => 'Tenggat baru harus setelah hari ini.',
+        ]);
+
+        DB::transaction(function () use ($bounty, $data) {
             $bounty->tawaran()->where('status', 'diterima')->update(['status' => 'ditolak']);
             $bounty->pengerja_id = null;
             $bounty->harga_deal = null;
+            $bounty->tenggat = $data['tenggat_baru'];
             $bounty->pindahStatus('terbuka');
         });
 
-        return back()->with('sukses', 'Bounty dibuka ulang. Pengerja sebelumnya dilepas.');
+        return back()->with('sukses', 'Bounty dibuka ulang dengan tenggat baru. Pengerja sebelumnya dilepas.');
     }
 
     public function hasil(Bounty $bounty)
@@ -351,7 +371,7 @@ private const KATEGORI_SINGKAT = [
         return back()->with('sukses', 'Ulasan tersimpan. Terima kasih.');
     }
 
-        public function dashboard()
+    public function dashboard()
     {
         Bounty::kedaluwarsakanYangLewat();
 

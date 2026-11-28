@@ -52,6 +52,28 @@
             </form>
         @endif
 
+        {{-- Pengerja: lihat hasil yang sudah diserahkan --}}
+        @if ($saya === $bounty->pengerja_id && $bounty->status !== 'dikerjakan' && ($bounty->hasil_file || $bounty->hasil_link))
+            <div class="mt-6 rounded-xl bg-stone-50 p-5 ring-1 ring-stone-200">
+                <p class="font-semibold text-stone-800">Hasil yang kamu serahkan</p>
+
+                @if ($bounty->hasil_file)
+                    <p class="mt-2 text-sm">
+                        File:
+                        <a href="{{ route('bounties.hasil', $bounty) }}" target="_blank" class="font-semibold text-teal-700 underline">{{ $bounty->hasil_file_nama }}</a>
+                    </p>
+                @endif
+
+                @if ($bounty->hasil_link)
+                    <a href="{{ $bounty->hasil_link }}" target="_blank" rel="noopener" class="mt-2 inline-block text-sm font-semibold text-teal-700 underline">Buka tautan hasil</a>
+                @endif
+
+                @if ($bounty->hasil_catatan)
+                    <p class="mt-2 text-sm text-stone-600">{{ $bounty->hasil_catatan }}</p>
+                @endif
+            </div>
+        @endif
+
         {{-- Pembuat: periksa hasil lalu buat OTP --}}
         @if ($bounty->status === 'diserahkan' && $saya === $bounty->pembuat_id)
             <div class="mt-6 rounded-xl bg-violet-50 p-5">
