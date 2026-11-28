@@ -11,6 +11,13 @@
         $bisaSengketa = $pihakTerlibat && $bounty->bisaPindah('sengketa');
         $sudahUlas = $pihakTerlibat && $bounty->ulasan()->where('dari_id', $saya)->exists();
         $bisaUlas = $bounty->status === 'selesai' && $pihakTerlibat && ! $sudahUlas;
+
+        $namaPembuat = $bounty->pembuat->name;
+        $namaPengerja = $bounty->pengerja?->name ?? '';
+        $pesanKePengerja = 'Halo '.$namaPengerja.', saya '.$namaPembuat.' dari Bounty Hunter. Soal bounty "'.$bounty->judul.'".';
+        $pesanKePembuat = $bounty->status === 'diserahkan'
+            ? 'Halo '.$namaPembuat.', saya '.$namaPengerja.' dari Bounty Hunter. Hasil untuk bounty "'.$bounty->judul.'" sudah saya serahkan di aplikasi, mohon dicek ya.'
+            : 'Halo '.$namaPembuat.', saya '.$namaPengerja.' dari Bounty Hunter. Soal bounty "'.$bounty->judul.'".';
     @endphp
 
     <div class="mx-auto max-w-3xl space-y-6 px-6 py-8">
@@ -75,11 +82,11 @@
             @endif
 
             @if ($bounty->pengerja && $pembuat)
-                <a href="https://wa.me/{{ $bounty->pengerja->no_wa }}" target="_blank" class="inline-block pt-1 font-semibold text-teal-700 hover:underline">Hubungi pengerja via WhatsApp</a>
+                <a href="https://wa.me/{{ $bounty->pengerja->no_wa }}?text={{ rawurlencode($pesanKePengerja) }}" target="_blank" class="inline-block pt-1 font-semibold text-teal-700 hover:underline">Hubungi pengerja via WhatsApp</a>
             @endif
 
             @if ($bounty->pengerja && $pengerja)
-                <a href="https://wa.me/{{ $bounty->pembuat->no_wa }}" target="_blank" class="inline-block pt-1 font-semibold text-teal-700 hover:underline">Hubungi pembuat via WhatsApp</a>
+                <a href="https://wa.me/{{ $bounty->pembuat->no_wa }}?text={{ rawurlencode($pesanKePembuat) }}" target="_blank" class="inline-block pt-1 font-semibold text-teal-700 hover:underline">Hubungi pembuat via WhatsApp</a>
             @endif
         </section>
 

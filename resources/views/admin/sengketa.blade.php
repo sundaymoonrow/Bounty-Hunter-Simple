@@ -25,6 +25,12 @@
                     </p>
                 @endif
 
+                @if ($bounty->hasil_file)
+                    <p class="text-sm">
+                        File hasil: <a href="{{ route('bounties.hasil', $bounty) }}" target="_blank" class="font-semibold text-[#0F766E] underline">{{ $bounty->hasil_file_nama }}</a>
+                    </p>
+                @endif
+
                 @if ($bounty->hasil_catatan)
                     <p class="whitespace-pre-line text-sm text-gray-700">Catatan pengerja: {{ $bounty->hasil_catatan }}</p>
                 @endif
