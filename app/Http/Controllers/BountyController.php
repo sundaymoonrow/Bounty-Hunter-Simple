@@ -87,6 +87,7 @@ class BountyController extends Controller
             'pembuat_id' => Auth::id(),
             'judul' => $data['judul'],
             'deskripsi' => $data['deskripsi'],
+            'kriteria' => $data['kriteria'] ?? null,
             'kategori' => $data['kategori'],
             'budget' => $data['budget'],
             'tenggat' => $data['tenggat'],
@@ -180,6 +181,7 @@ class BountyController extends Controller
     public function terima(Bounty $bounty)
     {
         abort_unless(Auth::id() === $bounty->pembuat_id, 403);
+        abort_unless($bounty->status === 'diserahkan', 422, 'Hasil belum diserahkan.');
 
         $bounty->kode_otp = (string) random_int(100000, 999999);
         $bounty->otp_berlaku_sampai = now()->addHours(48);
