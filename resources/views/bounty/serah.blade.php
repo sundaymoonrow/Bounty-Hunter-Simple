@@ -3,6 +3,7 @@
     $langkah = ['dikerjakan' => 1, 'diserahkan' => 2, 'menunggu_otp' => 3, 'selesai' => 4];
     $aktif = $langkah[$bounty->status] ?? 0;
     $namaLangkah = ['Dikerjakan', 'Diserahkan', 'Kode OTP', 'Selesai'];
+    $ekstensiPratinjau = ['jpg', 'jpeg', 'png', 'webp'];
 @endphp
 
 @if ($aktif > 0)
@@ -31,12 +32,18 @@
             @endforeach
         </ol>
 
-        {{-- Pengerja: serahkan hasil --}}
+        {{-- Pengerja: serahkan hasil (link, file, atau keduanya) --}}
         @if ($bounty->status === 'dikerjakan' && $saya === $bounty->pengerja_id)
-            <form method="POST" action="{{ route('bounties.serah', $bounty) }}" class="mt-6 space-y-3">
+            <form method="POST" action="{{ route('bounties.serah', $bounty) }}" enctype="multipart/form-data" class="mt-6 space-y-3">
                 @csrf
-                <x-text-input name="hasil_link" type="url" class="w-full" :value="old('hasil_link')" placeholder="Link hasil (opsional)" />
+                <x-text-input name="hasil_link" type="url" class="w-full" :value="old('hasil_link')" placeholder="Link hasil (isi link atau unggah file)" />
                 <x-input-error :messages="$errors->get('hasil_link')" />
+
+                <div>
+                    <label for="hasil_file" class="text-sm text-stone-600">Atau unggah file (JPG, PNG, WEBP, PDF, ZIP, DOCX; maks. 5 MB)</label>
+                    <input id="hasil_file" name="hasil_file" type="file" accept=".jpg,.jpeg,.png,.webp,.pdf,.zip,.docx" class="mt-1 block w-full text-sm">
+                    <x-input-error :messages="$errors->get('hasil_file')" />
+                </div>
 
                 <textarea name="hasil_catatan" rows="3" placeholder="Catatan hasil (min. 10 huruf)" class="w-full rounded-xl border-stone-300 text-sm focus:border-teal-600 focus:ring-teal-600">{{ old('hasil_catatan') }}</textarea>
                 <x-input-error :messages="$errors->get('hasil_catatan')" />
@@ -50,8 +57,19 @@
             <div class="mt-6 rounded-xl bg-violet-50 p-5">
                 <p class="font-semibold text-violet-900">Hasil sudah diserahkan. Periksa, lalu lanjut ke pembayaran.</p>
 
+                @if ($bounty->hasil_file)
+                    <p class="mt-2 text-sm">
+                        File:
+                        <a href="{{ route('bounties.hasil', $bounty) }}" target="_blank" class="font-semibold text-teal-700 underline">{{ $bounty->hasil_file_nama }}</a>
+                    </p>
+
+                    @if (in_array(strtolower(pathinfo($bounty->hasil_file, PATHINFO_EXTENSION)), $ekstensiPratinjau, true))
+                        <img src="{{ route('bounties.hasil', $bounty) }}" alt="Pratinjau hasil kerja" class="mt-3 max-h-96 rounded-lg border">
+                    @endif
+                @endif
+
                 @if ($bounty->hasil_link)
-                    <a href="{{ $bounty->hasil_link }}" target="_blank" rel="noopener" class="mt-2 inline-block text-sm font-semibold text-teal-700 underline">Buka hasil</a>
+                    <a href="{{ $bounty->hasil_link }}" target="_blank" rel="noopener" class="mt-2 inline-block text-sm font-semibold text-teal-700 underline">Buka tautan hasil</a>
                 @endif
 
                 @if ($bounty->hasil_catatan)

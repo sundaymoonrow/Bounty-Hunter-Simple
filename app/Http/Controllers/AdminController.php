@@ -6,6 +6,7 @@ use App\Models\Bounty;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 
 class AdminController extends Controller
 {
@@ -52,6 +53,11 @@ class AdminController extends Controller
                 $bounty->harga_deal = null;
                 $bounty->hasil_link = null;
                 $bounty->hasil_catatan = null;
+                if ($bounty->hasil_file) {
+                    Storage::disk('local')->delete($bounty->hasil_file);
+                }
+                $bounty->hasil_file = null;
+                $bounty->hasil_file_nama = null;
                 $bounty->otp_berlaku_sampai = null;
                 $bounty->otp_salah = 0;
             }

@@ -9,6 +9,7 @@ use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 
 class BountyController extends Controller
@@ -164,18 +165,38 @@ class BountyController extends Controller
 
     public function serah(Request $request, Bounty $bounty)
     {
-        abort_unless(Auth::id() === $bounty->pengerja_id, 403);
-        abort_unless($bounty->status === 'dikerjakan', 422, 'Hasil hanya bisa diserahkan saat bounty dikerjakan.');
+    abort_unless(Auth::id() === $bounty->pengerja_id, 403);
+    abort_unless($bounty->status === 'dikerjakan', 422, 'Hasil hanya bisa diserahkan saat bounty dikerjakan.');
 
-        $data = $request->validate([
-            'hasil_link' => ['nullable', 'url'],
-            'hasil_catatan' => ['required', 'min:10'],
-        ]);
+    $data = $request->validate([
+        'hasil_link' => ['nullable', 'url:http,https'],
+        'hasil_file' => ['nullable', 'file', 'max:5120', 'mimes:jpg,jpeg,png,webp,pdf,zip,docx'],
+        'hasil_catatan' => ['required', 'min:10'],
+    ], [
+        'hasil_link.url' => 'Link harus diawali http:// atau https://.',
+        'hasil_file.max' => 'Ukuran file maksimal 5 MB.',
+        'hasil_file.mimes' => 'File harus berupa JPG, PNG, WEBP, PDF, ZIP, atau DOCX.',
+        'hasil_file.uploaded' => 'File gagal diunggah. Periksa batas upload_max_filesize di PHP.',
+    ]);
 
-        $bounty->fill($data);
-        $bounty->pindahStatus('diserahkan');
+    if (! $request->filled('hasil_link') && ! $request->hasFile('hasil_file')) {
+        return back()
+            ->withErrors(['hasil_link' => 'Isi link hasil atau unggah file.'])
+            ->withInput();
+    }
 
-        return back()->with('sukses', 'Hasil terkirim. Tunggu pembuat memeriksa.');
+    $bounty->hasil_link = $data['hasil_link'] ?? null;
+    $bounty->hasil_catatan = $data['hasil_catatan'];
+
+    if ($request->hasFile('hasil_file')) {
+        $file = $request->file('hasil_file');
+        $bounty->hasil_file = Storage::disk('local')->putFile('hasil', $file);
+        $bounty->hasil_file_nama = mb_substr(basename($file->getClientOriginalName()), 0, 120);
+    }
+
+    $bounty->pindahStatus('diserahkan');
+
+    return back()->with('sukses', 'Hasil terkirim. Tunggu pembuat memeriksa.');
     }
 
     public function terima(Bounty $bounty)
@@ -244,6 +265,25 @@ class BountyController extends Controller
         });
 
         return back()->with('sukses', 'Bounty dibuka ulang. Pengerja sebelumnya dilepas.');
+    }
+
+    public function hasil(Bounty $bounty)
+    {
+    $user = Auth::user();
+
+    abort_unless(
+        $user->role === 'admin' || in_array($user->id, [$bounty->pembuat_id, $bounty->pengerja_id], true),
+        403
+    );
+    abort_unless($bounty->hasil_file && Storage::disk('local')->exists($bounty->hasil_file), 404);
+
+    $ekstensi = strtolower(pathinfo($bounty->hasil_file, PATHINFO_EXTENSION));
+    $nama = $bounty->hasil_file_nama ?? basename($bounty->hasil_file);
+    $header = ['X-Content-Type-Options' => 'nosniff'];
+
+    return in_array($ekstensi, ['jpg', 'jpeg', 'png', 'webp', 'pdf'], true)
+        ? Storage::disk('local')->response($bounty->hasil_file, $nama, $header)
+        : Storage::disk('local')->download($bounty->hasil_file, $nama, $header);
     }
 
     public function sengketa(Request $request, Bounty $bounty)

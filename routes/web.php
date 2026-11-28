@@ -31,6 +31,7 @@ Route::middleware(['auth', 'disetujui'])->group(function () {
     Route::get('/bounties/buat', [BountyController::class, 'create'])->name('bounties.create');
     Route::post('/bounties', [BountyController::class, 'store'])->name('bounties.store');
     Route::get('/bounties/{bounty}', [BountyController::class, 'show'])->name('bounties.show');
+    Route::get('/bounties/{bounty}/hasil', [BountyController::class, 'hasil'])->name('bounties.hasil');
 
     Route::post('/bounties/{bounty}/tawar', [BountyController::class, 'tawar'])->name('bounties.tawar');
     Route::post('/bounties/{bounty}/pilih/{tawaran}', [BountyController::class, 'pilih'])->name('bounties.pilih');
