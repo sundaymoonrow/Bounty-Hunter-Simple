@@ -4,13 +4,26 @@
         $tawaranBaru = $dibuat->sum('tawaran_baru');
         $terbuka = $dibuat->where('status', 'terbuka')->count();
         $aktif = $dikerjakan->whereIn('status', ['dikerjakan', 'diserahkan', 'menunggu_otp'])->count();
-        $selesai = $dibuat->where('status', 'selesai')->count() + $dikerjakan->where('status', 'selesai')->count();
+        $selesaiBounty = $dibuat->where('status', 'selesai')->count();
+        $selesaiKerja = $dikerjakan->where('status', 'selesai')->count();     
         $stat = [
             ['Terbuka', $terbuka],
             ['Tawaran baru', $tawaranBaru],
             ['Pekerjaan aktif', $aktif],
-            ['Selesai', $selesai],
+            ['Bounty selesai', $selesaiBounty],
+            ['Pekerjaan selesai', $selesaiKerja],
         ];
+
+        $statusBerjalan = ['terbuka', 'dikerjakan', 'diserahkan', 'menunggu_otp', 'sengketa'];
+        $statusBerakhir = ['dibatalkan', 'kedaluwarsa'];
+
+        $tugasBerjalan = $dibuat->whereIn('status', $statusBerjalan);
+        $tugasSelesai = $dibuat->where('status', 'selesai');
+        $tugasBerakhir = $dibuat->whereIn('status', $statusBerakhir);
+
+        $kerjaBerjalan = $dikerjakan->whereIn('status', $statusBerjalan);
+        $kerjaSelesai = $dikerjakan->where('status', 'selesai');
+        $kerjaBerakhir = $dikerjakan->whereIn('status', $statusBerakhir);
     @endphp
 
     <div class="mx-auto max-w-6xl space-y-8 px-6 py-8">
@@ -30,7 +43,7 @@
 
                 <dl class="grid grid-cols-2 gap-3 lg:w-[30rem]">
                     @foreach ($stat as [$label, $angka])
-                        <div class="rounded-2xl bg-white/10 p-4 ring-1 ring-white/20">
+                        <div class="rounded-2xl bg-white/10 p-4 ring-1 ring-white/20 {{ $loop->last && $loop->odd ? 'col-span-2' : '' }}">
                             <dt class="text-xs font-medium text-teal-100">{{ $label }}</dt>
                             <dd class="mt-1 font-display text-2xl font-bold">{{ $angka }}</dd>
                         </div>
@@ -50,37 +63,23 @@
                             </svg>
                         </span>
                         <div>
-                            <h2 class="font-display text-lg font-semibold">Tugas saya</h2>
-                            <p class="text-sm text-stone-500">Bounty yang kamu pasang</p>
+                            <h2 class="font-display text-lg font-semibold">Bounty saya</h2>                            <p class="text-sm text-stone-500">Bounty yang kamu pasang</p>
                         </div>
                     </div>
                     <span class="rounded-full bg-stone-100 px-3 py-1 text-xs font-semibold text-stone-700">{{ $dibuat->count() }}</span>
                 </div>
 
-                <div class="mt-5 space-y-2">
-                    @forelse ($dibuat as $b)
-                        <a href="{{ route('bounties.show', $b) }}" class="group flex items-center gap-4 rounded-xl border border-stone-200 bg-white p-4 transition hover:-translate-y-0.5 hover:border-teal-300 hover:shadow-kartu">
-                            <div class="min-w-0 flex-1">
-                                <div class="flex flex-wrap items-center gap-2">
-                                    <p class="truncate font-semibold text-stone-900 group-hover:text-teal-800">{{ $b->judul }}</p>
-                                    @if ($b->tawaran_baru > 0)
-                                        <span class="rounded-full bg-red-600 px-2 py-0.5 text-[11px] font-bold text-white">{{ $b->tawaran_baru }} baru</span>
-                                    @endif
-                                </div>
-                                <p class="mt-1 text-xs text-stone-500">
-                                    {{ $b->kategori }} · Rp{{ number_format($b->budget, 0, ',', '.') }} · tenggat {{ $b->tenggat->format('d M') }}
-                                </p>
-                            </div>
-                            @include('bounty.status', ['status' => $b->status])
-                        </a>
-                    @empty
-                        <div class="rounded-xl border border-dashed border-stone-300 bg-stone-50 p-8 text-center">
-                            <p class="font-display font-semibold text-stone-800">Belum ada bounty</p>
-                            <p class="mt-1 text-sm text-stone-500">Pasang bounty pertamamu dan biarkan teman sekolah menawar.</p>
-                            <a href="{{ route('bounties.create') }}" class="mt-4 inline-block rounded-xl bg-teal-700 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-teal-800">Pasang bounty</a>
-                        </div>
-                    @endforelse
-                </div>
+                @if ($dibuat->isEmpty())
+                    <div class="mt-5 rounded-xl border border-dashed border-stone-300 bg-stone-50 p-8 text-center">
+                        <p class="font-display font-semibold text-stone-800">Belum ada bounty</p>
+                        <p class="mt-1 text-sm text-stone-500">Pasang bounty pertamamu dan biarkan teman sekolah menawar.</p>
+                        <a href="{{ route('bounties.create') }}" class="mt-4 inline-block rounded-xl bg-teal-700 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-teal-800">Pasang bounty</a>
+                    </div>
+                @else
+                    @include('bounty.daftar-dasbor', ['items' => $tugasBerjalan, 'judul' => 'Sedang berjalan', 'tipe' => 'dibuat'])
+                    @include('bounty.daftar-dasbor', ['items' => $tugasSelesai, 'judul' => 'Selesai', 'tipe' => 'dibuat'])
+                    @include('bounty.daftar-dasbor', ['items' => $tugasBerakhir, 'judul' => 'Berakhir', 'tipe' => 'dibuat'])
+                @endif
             </section>
 
             {{-- Pekerjaan saya: bounty yang dikerjakan --}}
@@ -100,28 +99,17 @@
                     <span class="rounded-full bg-stone-100 px-3 py-1 text-xs font-semibold text-stone-700">{{ $dikerjakan->count() }}</span>
                 </div>
 
-                <div class="mt-5 space-y-2">
-                    @forelse ($dikerjakan as $b)
-                        <a href="{{ route('bounties.show', $b) }}" class="group flex items-center gap-4 rounded-xl border border-stone-200 bg-white p-4 transition hover:-translate-y-0.5 hover:border-teal-300 hover:shadow-kartu">
-                            <div class="min-w-0 flex-1">
-                                <p class="truncate font-semibold text-stone-900 group-hover:text-teal-800">{{ $b->judul }}</p>
-                                <p class="mt-1 text-xs text-stone-500">
-                                    {{ $b->kategori }}
-                                    @if ($b->harga_deal)
-                                        · deal Rp{{ number_format($b->harga_deal, 0, ',', '.') }}
-                                    @endif
-                                </p>
-                            </div>
-                            @include('bounty.status', ['status' => $b->status])
-                        </a>
-                    @empty
-                        <div class="rounded-xl border border-dashed border-stone-300 bg-stone-50 p-8 text-center">
-                            <p class="font-display font-semibold text-stone-800">Belum ada pekerjaan</p>
-                            <p class="mt-1 text-sm text-stone-500">Cari bounty yang cocok dengan kemampuanmu, lalu ajukan tawaran.</p>
-                            <a href="{{ route('bounties.index') }}" class="mt-4 inline-block rounded-xl border border-teal-700 bg-white px-4 py-2 text-sm font-semibold text-teal-700 shadow-sm hover:bg-teal-50">Lihat bounty terbuka</a>
-                        </div>
-                    @endforelse
-                </div>
+                @if ($dikerjakan->isEmpty())
+                    <div class="mt-5 rounded-xl border border-dashed border-stone-300 bg-stone-50 p-8 text-center">
+                        <p class="font-display font-semibold text-stone-800">Belum ada pekerjaan</p>
+                        <p class="mt-1 text-sm text-stone-500">Cari bounty yang cocok dengan kemampuanmu, lalu ajukan tawaran.</p>
+                        <a href="{{ route('bounties.index') }}" class="mt-4 inline-block rounded-xl border border-teal-700 bg-white px-4 py-2 text-sm font-semibold text-teal-700 shadow-sm hover:bg-teal-50">Lihat bounty terbuka</a>
+                    </div>
+                @else
+                    @include('bounty.daftar-dasbor', ['items' => $kerjaBerjalan, 'judul' => 'Sedang berjalan', 'tipe' => 'dikerjakan'])
+                    @include('bounty.daftar-dasbor', ['items' => $kerjaSelesai, 'judul' => 'Selesai', 'tipe' => 'dikerjakan'])
+                    @include('bounty.daftar-dasbor', ['items' => $kerjaBerakhir, 'judul' => 'Berakhir', 'tipe' => 'dikerjakan'])
+                @endif
             </section>
         </div>
     </div>
