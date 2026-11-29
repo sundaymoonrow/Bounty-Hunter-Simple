@@ -35,6 +35,8 @@
                         <a href="{{ route('admin.sengketa') }}" class="flex items-center justify-between px-4 py-2.5 text-sm text-stone-700 hover:bg-stone-100">
                             Sengketa <x-badge :jumlah="$notif['sengketa']" class="ms-0" />
                         </a>
+                        <a href="{{ route('admin.pengguna') }}" class="flex items-center justify-between px-4 py-2.5 text-sm text-stone-700 hover:bg-stone-100">Kelola pengguna</a>
+                        <a href="{{ route('admin.laporan') }}" class="flex items-center justify-between px-4 py-2.5 text-sm text-stone-700 hover:bg-stone-100">Laporan</a>
                         <a href="{{ route('admin.users') }}" class="flex items-center justify-between px-4 py-2.5 text-sm text-stone-700 hover:bg-stone-100">
                             Persetujuan akun <x-badge :jumlah="$notif['persetujuan']" class="ms-0" />
                         </a>

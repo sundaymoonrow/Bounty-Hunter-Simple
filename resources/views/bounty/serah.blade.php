@@ -74,6 +74,30 @@
             </div>
         @endif
 
+        {{-- Bukti pembayaran (opsional) --}}
+        @if (in_array($bounty->status, ['diserahkan', 'menunggu_otp'], true) && $saya === $bounty->pembuat_id)
+            <form method="POST" action="{{ route('bounties.bukti_upload', $bounty) }}" enctype="multipart/form-data" class="mt-6 rounded-xl bg-stone-50 p-5 ring-1 ring-stone-200">
+                @csrf
+                <p class="font-semibold text-stone-800">Bukti pembayaran <span class="text-xs font-normal text-stone-500">(opsional)</span></p>
+                @if ($bounty->bukti_bayar)
+                    <p class="mt-1 text-sm">
+                        Sudah diunggah:
+                        <a href="{{ route('bounties.bukti', $bounty) }}" target="_blank" class="font-semibold text-teal-700 underline">{{ $bounty->bukti_bayar_nama }}</a>
+                    </p>
+                @endif
+                <input type="file" name="bukti" accept=".jpg,.jpeg,.png,.webp,.pdf" class="mt-3 block w-full text-sm">
+                <x-input-error :messages="$errors->get('bukti')" class="mt-2" />
+                <button class="mt-3 rounded-xl border border-teal-700 bg-white px-4 py-2 text-sm font-semibold text-teal-700 hover:bg-teal-50">Unggah bukti</button>
+            </form>
+        @endif
+
+        @if ($bounty->bukti_bayar && $saya === $bounty->pengerja_id)
+            <div class="mt-6 rounded-xl bg-stone-50 p-5 ring-1 ring-stone-200">
+                <p class="font-semibold text-stone-800">Bukti pembayaran dari pembuat</p>
+                <a href="{{ route('bounties.bukti', $bounty) }}" target="_blank" class="mt-2 inline-block text-sm font-semibold text-teal-700 underline">{{ $bounty->bukti_bayar_nama }}</a>
+            </div>
+        @endif
+
         {{-- Pembuat: periksa hasil lalu buat OTP --}}
         @if ($bounty->status === 'diserahkan' && $saya === $bounty->pembuat_id)
             <div class="mt-6 rounded-xl bg-violet-50 p-5">

@@ -11,6 +11,7 @@
         $bisaSengketa = $pihakTerlibat && $bounty->bisaPindah('sengketa');
         $sudahUlas = $pihakTerlibat && $bounty->ulasan()->where('dari_id', $saya)->exists();
         $bisaUlas = $bounty->status === 'selesai' && $pihakTerlibat && ! $sudahUlas;
+        $sudahTawar = $bounty->tawaran()->where('penawar_id', $saya)->where('status', 'menunggu')->exists();
 
         $namaPembuat = $bounty->pembuat->name;
         $namaPengerja = $bounty->pengerja?->name ?? '';
@@ -96,6 +97,14 @@
             </div>
         @endif
 
+        @if ($pembuat && $bounty->status === 'terbuka' && ! $bounty->tawaran()->exists())
+            <form method="POST" action="{{ route('bounties.destroy', $bounty) }}" class="mb-6" onsubmit="return confirm('Hapus draf bounty ini? Tindakan ini tidak bisa dibatalkan.')">
+                @csrf
+                @method('DELETE')
+                <button class="rounded-xl border border-red-300 bg-white px-4 py-2.5 text-sm font-semibold text-red-700 hover:bg-red-50">Hapus draf bounty</button>
+            </form>
+        @endif
+
         {{-- Aksi pembuat --}}
         @if ($bisaBatal || $bisaBukaUlang)
             <div class="flex flex-wrap gap-3">
@@ -157,6 +166,20 @@
                         @endif
 
                         @if (auth()->id() === $tawaran->penawar_id && $tawaran->status === 'menunggu' && $bounty->status === 'terbuka')
+                            <details class="mt-3" @if ($errors->hasAny(['harga', 'lama_hari', 'catatan'])) open @endif>
+                                <summary class="cursor-pointer text-sm font-semibold text-teal-700">Ubah tawaran</summary>
+                                <form method="POST" action="{{ route('bounties.tawaran.update', [$bounty, $tawaran]) }}" class="mt-3 space-y-3">
+                                    @csrf
+                                    @method('PATCH')
+                                    <input type="number" name="harga" value="{{ old('harga', $tawaran->harga) }}" min="1000" max="{{ $bounty->budget }}" required placeholder="Harga (Rp)" class="w-full rounded-xl border-stone-300 text-sm focus:border-teal-600 focus:ring-teal-600">
+                                    <x-input-error :messages="$errors->get('harga')" />
+                                    <input type="number" name="lama_hari" value="{{ old('lama_hari', $tawaran->lama_hari) }}" min="1" max="30" required placeholder="Lama pengerjaan (hari)" class="w-full rounded-xl border-stone-300 text-sm focus:border-teal-600 focus:ring-teal-600">
+                                    <x-input-error :messages="$errors->get('lama_hari')" />
+                                    <textarea name="catatan" rows="2" required class="w-full rounded-xl border-stone-300 text-sm focus:border-teal-600 focus:ring-teal-600">{{ old('catatan', $tawaran->catatan) }}</textarea>
+                                    <x-input-error :messages="$errors->get('catatan')" />
+                                    <button class="rounded-xl border border-teal-700 bg-white px-4 py-2 text-sm font-semibold text-teal-700 hover:bg-teal-50">Simpan perubahan tawaran</button>
+                                </form>
+                            </details>
                             <form method="POST" action="{{ route('bounties.tarik', [$bounty, $tawaran]) }}" class="mt-3" onsubmit="return confirm('Tarik tawaran ini?')">
                                 @csrf
                                 <button class="rounded-lg border border-stone-300 px-4 py-2 text-sm font-semibold text-stone-700 hover:bg-stone-50">Tarik tawaran</button>
@@ -175,7 +198,11 @@
                 @endforelse
             </div>
 
-            @if ($bisaTawar)
+            @if ($bisaTawar && $sudahTawar)
+                <p class="mt-6 rounded-xl bg-teal-50 p-4 text-sm text-teal-900 ring-1 ring-teal-200">Tawaranmu sudah masuk. Kamu bisa mengubahnya di daftar tawaran.</p>
+            @endif
+
+            @if ($bisaTawar && ! $sudahTawar)
                 <form method="POST" action="{{ route('bounties.tawar', $bounty) }}" class="mt-6 space-y-3 rounded-xl bg-stone-50 p-4 ring-1 ring-stone-200">
                     @csrf
                     <x-text-input name="harga" type="number" class="w-full" :value="old('harga')" placeholder="Harga (Rp)" />
@@ -193,6 +220,19 @@
         </section>
 
         @include('bounty.serah', ['bounty' => $bounty])
+
+        @unless ($pembuat)
+            <section class="kartu">
+                <h3 class="font-display text-base font-semibold text-stone-900">Laporkan bounty ini</h3>
+                <p class="mt-1 text-sm text-stone-500">Gunakan jika isi bounty menyesatkan, tidak pantas, atau mencurigakan.</p>
+                <form method="POST" action="{{ route('bounties.lapor', $bounty) }}" class="mt-4 space-y-3">
+                    @csrf
+                    <textarea name="alasan" rows="3" placeholder="Jelaskan alasanmu (min. 20 karakter)" class="w-full rounded-xl border-stone-300 text-sm focus:border-teal-600 focus:ring-teal-600">{{ old('alasan') }}</textarea>
+                    <x-input-error :messages="$errors->get('alasan')" />
+                    <button class="rounded-xl border border-stone-300 bg-white px-4 py-2 text-sm font-semibold text-stone-700 hover:bg-stone-50">Kirim laporan</button>
+                </form>
+            </section>
+        @endunless
 
         <section class="kartu">
             <h3 class="font-display text-lg font-semibold text-stone-900">Riwayat bounty</h3>
