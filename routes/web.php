@@ -34,6 +34,8 @@ Route::middleware(['auth', 'disetujui'])->group(function () {
     Route::get('/bounties/{bounty}', [BountyController::class, 'show'])->name('bounties.show');
     Route::get('/bounties/{bounty}/edit', [BountyController::class, 'edit'])->name('bounties.edit');
     Route::patch('/bounties/{bounty}', [BountyController::class, 'update'])->name('bounties.update');
+    Route::delete('/bounties/{bounty}', [BountyController::class, 'destroy'])->name('bounties.destroy');
+    Route::patch('/bounties/{bounty}/tawaran/{tawaran}', [BountyController::class, 'updateTawaran'])->name('bounties.tawaran.update');
     Route::get('/bounties/{bounty}/hasil', [BountyController::class, 'hasil'])->name('bounties.hasil');
 
     Route::post('/bounties/{bounty}/tawar', [BountyController::class, 'tawar'])->name('bounties.tawar');

@@ -38,18 +38,31 @@ class TawaranObserver
 
     public function updated(Tawaran $tawaran): void
     {
-        if (! $tawaran->wasChanged('status') || $tawaran->status !== 'diterima') {
+        $tawaran->loadMissing(['bounty', 'penawar']);
+        $bounty = $tawaran->bounty;
+        $tautan = route('bounties.show', $bounty);
+
+        if ($tawaran->wasChanged('status') && $tawaran->status === 'diterima') {
+            Jejak::kirim(
+                [$tawaran->penawar_id],
+                'Tawaranmu untuk "'.$bounty->judul.'" diterima. Kamu dipilih sebagai pengerja.',
+                $tautan,
+                $bounty->pembuat_id,
+            );
+
             return;
         }
 
-        $tawaran->loadMissing('bounty');
-        $bounty = $tawaran->bounty;
+        if (! $tawaran->wasChanged('status') && $tawaran->wasChanged(['harga', 'lama_hari', 'catatan'])) {
+            $rupiah = 'Rp'.number_format($tawaran->harga, 0, ',', '.');
 
-        Jejak::kirim(
-            [$tawaran->penawar_id],
-            'Tawaranmu untuk "'.$bounty->judul.'" diterima. Kamu dipilih sebagai pengerja.',
-            route('bounties.show', $bounty),
-            $bounty->pembuat_id,
-        );
+            Jejak::catat($bounty, 'ubah_tawaran', $tawaran->penawar->name.' mengubah tawarannya menjadi '.$rupiah.' ('.$tawaran->lama_hari.' hari).', $tawaran->penawar_id);
+            Jejak::kirim(
+                [$bounty->pembuat_id],
+                $tawaran->penawar->name.' mengubah tawarannya untuk "'.$bounty->judul.'" menjadi '.$rupiah.' ('.$tawaran->lama_hari.' hari).',
+                $tautan,
+                $tawaran->penawar_id,
+            );
+        }
     }
 }

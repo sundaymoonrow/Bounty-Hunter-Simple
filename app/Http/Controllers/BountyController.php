@@ -309,6 +309,43 @@ private const KATEGORI_SINGKAT = [
         return back()->with('sukses', 'Laporan terkirim. Admin akan meninjau.');
     }
 
+    public function updateTawaran(Request $request, Bounty $bounty, Tawaran $tawaran)
+    {
+        abort_unless(Auth::id() === $tawaran->penawar_id, 403);
+        abort_unless($tawaran->bounty_id === $bounty->id, 404);
+        abort_unless($tawaran->status === 'menunggu', 422, 'Hanya tawaran yang masih menunggu yang bisa diubah.');
+        abort_unless($bounty->status === 'terbuka', 422, 'Bounty ini sudah tidak menerima perubahan tawaran.');
+
+        $data = $request->validate([
+            'harga' => ['required', 'integer', 'min:1000', 'max:'.$bounty->budget],
+            'lama_hari' => ['required', 'integer', 'min:1', 'max:30'],
+            'catatan' => ['required', 'min:10'],
+        ], [
+            'harga.max' => 'Harga tidak boleh lebih dari budget bounty (Rp'.number_format($bounty->budget, 0, ',', '.').').',
+            'catatan.min' => 'Catatan minimal 10 karakter.',
+        ]);
+
+        $tawaran->update($data);
+
+        return back()->with('sukses', 'Tawaranmu sudah diperbarui.');
+    }
+
+    public function destroy(Bounty $bounty)
+    {
+        abort_unless(Auth::id() === $bounty->pembuat_id, 403);
+        abort_unless($bounty->status === 'terbuka', 422, 'Hanya bounty terbuka yang bisa dihapus sebagai draf.');
+        abort_if($bounty->tawaran()->exists(), 422, 'Bounty yang sudah punya tawaran tidak bisa dihapus. Batalkan saja.');
+        abort_if(Laporan::where('bounty_id', $bounty->id)->exists(), 422, 'Bounty yang sudah dilaporkan tidak bisa dihapus.');
+
+        foreach (array_filter([$bounty->hasil_file, $bounty->bukti_bayar]) as $berkas) {
+            Storage::disk('local')->delete($berkas);
+        }
+
+        $bounty->delete();
+
+        return redirect()->route('bounties.index')->with('sukses', 'Draf bounty sudah dihapus.');
+    }
+
     public function tarik(Bounty $bounty, Tawaran $tawaran)
     {
         abort_unless(Auth::id() === $tawaran->penawar_id, 403);
