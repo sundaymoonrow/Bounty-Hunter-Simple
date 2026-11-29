@@ -194,6 +194,19 @@
 
         @include('bounty.serah', ['bounty' => $bounty])
 
+        @unless ($pembuat)
+            <section class="kartu">
+                <h3 class="font-display text-base font-semibold text-stone-900">Laporkan bounty ini</h3>
+                <p class="mt-1 text-sm text-stone-500">Gunakan jika isi bounty menyesatkan, tidak pantas, atau mencurigakan.</p>
+                <form method="POST" action="{{ route('bounties.lapor', $bounty) }}" class="mt-4 space-y-3">
+                    @csrf
+                    <textarea name="alasan" rows="3" placeholder="Jelaskan alasanmu (min. 20 karakter)" class="w-full rounded-xl border-stone-300 text-sm focus:border-teal-600 focus:ring-teal-600">{{ old('alasan') }}</textarea>
+                    <x-input-error :messages="$errors->get('alasan')" />
+                    <button class="rounded-xl border border-stone-300 bg-white px-4 py-2 text-sm font-semibold text-stone-700 hover:bg-stone-50">Kirim laporan</button>
+                </form>
+            </section>
+        @endunless
+
         <section class="kartu">
             <h3 class="font-display text-lg font-semibold text-stone-900">Riwayat bounty</h3>
             <ol class="mt-4 space-y-3 text-sm">

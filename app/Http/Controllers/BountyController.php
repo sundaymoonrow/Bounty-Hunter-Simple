@@ -5,6 +5,8 @@ namespace App\Http\Controllers;
 use App\Models\Bounty;
 use App\Models\Ulasan;
 use App\Models\Tawaran;
+use App\Models\Laporan;
+use App\Support\Jejak;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -234,6 +236,77 @@ private const KATEGORI_SINGKAT = [
         ]);
 
         return redirect()->route('bounties.show', $bounty)->with('sukses', 'Bounty sudah diperbarui.');
+    }
+
+    public function buktiUpload(Request $request, Bounty $bounty)
+    {
+        abort_unless(Auth::id() === $bounty->pembuat_id, 403);
+        abort_unless(in_array($bounty->status, ['diserahkan', 'menunggu_otp'], true), 422, 'Bukti pembayaran hanya bisa diunggah setelah hasil diserahkan.');
+
+        $data = $request->validate([
+            'bukti' => ['required', 'file', 'max:5120', 'mimes:jpg,jpeg,png,webp,pdf'],
+        ], [
+            'bukti.max' => 'Ukuran file maksimal 5 MB.',
+            'bukti.mimes' => 'Bukti harus berupa JPG, PNG, WEBP, atau PDF.',
+        ]);
+
+        $file = $request->file('bukti');
+
+        if ($bounty->bukti_bayar) {
+            Storage::disk('local')->delete($bounty->bukti_bayar);
+        }
+
+        $bounty->update([
+            'bukti_bayar' => Storage::disk('local')->putFile('bukti', $file),
+            'bukti_bayar_nama' => mb_substr(basename($file->getClientOriginalName()), 0, 120),
+        ]);
+
+        Jejak::catat($bounty, 'bukti_bayar', 'Pembuat mengunggah bukti pembayaran.', Auth::id());
+        Jejak::kirim([$bounty->pengerja_id], 'Pembuat mengunggah bukti pembayaran untuk "'.$bounty->judul.'".', route('bounties.show', $bounty), Auth::id());
+
+        return back()->with('sukses', 'Bukti pembayaran sudah diunggah.');
+    }
+
+    public function bukti(Bounty $bounty)
+    {
+        $user = Auth::user();
+
+        abort_unless(
+            $user->role === 'admin' || in_array($user->id, [$bounty->pembuat_id, $bounty->pengerja_id], true),
+            403
+        );
+        abort_unless($bounty->bukti_bayar && Storage::disk('local')->exists($bounty->bukti_bayar), 404);
+
+        $ekstensi = strtolower(pathinfo($bounty->bukti_bayar, PATHINFO_EXTENSION));
+        $nama = $bounty->bukti_bayar_nama ?? basename($bounty->bukti_bayar);
+        $header = ['X-Content-Type-Options' => 'nosniff'];
+
+        return in_array($ekstensi, ['jpg', 'jpeg', 'png', 'webp', 'pdf'], true)
+            ? Storage::disk('local')->response($bounty->bukti_bayar, $nama, $header)
+            : Storage::disk('local')->download($bounty->bukti_bayar, $nama, $header);
+    }
+
+    public function lapor(Request $request, Bounty $bounty)
+    {
+        abort_if(Auth::id() === $bounty->pembuat_id, 403, 'Kamu tidak bisa melaporkan bounty milikmu sendiri.');
+
+        $data = $request->validate([
+            'alasan' => ['required', 'string', 'min:20', 'max:1000'],
+        ], [
+            'alasan.required' => 'Alasan laporan wajib diisi.',
+            'alasan.min' => 'Alasan laporan minimal 20 karakter.',
+        ]);
+
+        Laporan::create([
+            'pelapor_id' => Auth::id(),
+            'bounty_id' => $bounty->id,
+            'alasan' => $data['alasan'],
+            'status' => 'baru',
+        ]);
+
+        Jejak::kirim(Jejak::idAdmin(), 'Ada laporan baru untuk "'.$bounty->judul.'".', route('admin.laporan'), Auth::id());
+
+        return back()->with('sukses', 'Laporan terkirim. Admin akan meninjau.');
     }
 
     public function tarik(Bounty $bounty, Tawaran $tawaran)

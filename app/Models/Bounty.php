@@ -10,7 +10,7 @@ use Illuminate\Database\Eloquent\Attributes\ObservedBy;
 class Bounty extends Model
 {
     protected $fillable = [
-        'pembuat_id', 'pengerja_id', 'judul', 'deskripsi', 'kriteria', 'kategori', 'budget', 'harga_deal', 'tenggat', 'status', 'hasil_link', 'hasil_file', 'hasil_file_nama' ,'kode_otp', 'hasil_catatan', 'otp_berlaku_sampai', 'otp_salah', 'alasan_sengketa',
+        'pembuat_id', 'pengerja_id', 'judul', 'deskripsi', 'kriteria', 'kategori', 'budget', 'harga_deal', 'tenggat', 'status', 'hasil_link', 'hasil_file', 'hasil_file_nama', 'bukti_bayar', 'bukti_bayar_nama' ,'kode_otp', 'hasil_catatan', 'otp_berlaku_sampai', 'otp_salah', 'alasan_sengketa',
     ];
 
     protected $casts = [

@@ -3,10 +3,12 @@
 namespace App\Http\Controllers;
 
 use App\Models\Bounty;
+use App\Models\Laporan;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\Auth;
 
 class AdminController extends Controller
 {
@@ -67,5 +69,54 @@ class AdminController extends Controller
         });
 
         return back()->with('sukses', 'Keputusan disimpan.');
+    }
+
+    public function pengguna()
+    {
+        $pengguna = User::orderBy('role')->orderBy('name')->get();
+
+        return view('admin.pengguna', compact('pengguna'));
+    }
+
+    public function tangguhkan(User $user)
+    {
+        abort_if($user->id === Auth::id(), 422, 'Kamu tidak bisa menangguhkan akunmu sendiri.');
+        abort_unless($user->role === 'member', 422, 'Admin hanya bisa menangguhkan member.');
+
+        $user->update(['status_akun' => 'ditangguhkan']);
+
+        return back()->with('sukses', $user->name.' ditangguhkan.');
+    }
+
+    public function aktifkan(User $user)
+    {
+        abort_unless($user->role === 'member', 422, 'Admin hanya bisa mengaktifkan member.');
+
+        $user->update(['status_akun' => 'aktif']);
+
+        return back()->with('sukses', $user->name.' diaktifkan kembali.');
+    }
+
+    public function jadikanAdmin(User $user)
+    {
+        abort_unless($user->role === 'member', 422, 'Hanya member yang bisa dijadikan admin.');
+
+        $user->update(['role' => 'admin']);
+
+        return back()->with('sukses', $user->name.' sekarang admin.');
+    }
+
+    public function laporan()
+    {
+        $laporan = Laporan::with(['pelapor', 'bounty.pembuat', 'bounty.pengerja'])->latest()->get();
+
+        return view('admin.laporan', compact('laporan'));
+    }
+
+    public function laporanSelesai(Laporan $laporan)
+    {
+        $laporan->update(['status' => 'selesai']);
+
+        return back()->with('sukses', 'Laporan ditandai selesai.');
     }
 }

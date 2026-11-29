@@ -47,6 +47,10 @@ Route::middleware(['auth', 'disetujui'])->group(function () {
     Route::post('/bounties/{bounty}/sengketa', [BountyController::class, 'sengketa'])->name('bounties.sengketa');
     Route::post('/bounties/{bounty}/ulasan', [BountyController::class, 'ulasan'])->name('bounties.ulasan');
 
+    Route::post('/bounties/{bounty}/bukti', [BountyController::class, 'buktiUpload'])->name('bounties.bukti_upload');
+    Route::get('/bounties/{bounty}/bukti', [BountyController::class, 'bukti'])->name('bounties.bukti');
+    Route::post('/bounties/{bounty}/lapor', [BountyController::class, 'lapor'])->name('bounties.lapor');
+
     Route::get('/pengguna/{user}', [PenggunaController::class, 'show'])->name('pengguna.show');
     Route::get('/notifikasi', [NotifikasiController::class, 'index'])->name('notifikasi.index');
     Route::get('/notifikasi/{id}', [NotifikasiController::class, 'baca'])->name('notifikasi.baca');
@@ -61,6 +65,12 @@ Route::middleware(['auth', 'disetujui', 'admin'])->prefix('admin')->name('admin.
     Route::get('/sengketa', [AdminController::class, 'sengketa'])->name('sengketa');
     Route::post('/sengketa/{bounty}', [AdminController::class, 'putuskan'])->name('putuskan');
     Route::get('/users', [AdminController::class, 'users'])->name('users');
+    Route::get('/pengguna', [AdminController::class, 'pengguna'])->name('pengguna');
+    Route::post('/pengguna/{user}/tangguhkan', [AdminController::class, 'tangguhkan'])->name('tangguhkan');
+    Route::post('/pengguna/{user}/aktifkan', [AdminController::class, 'aktifkan'])->name('aktifkan');
+    Route::post('/pengguna/{user}/jadikan-admin', [AdminController::class, 'jadikanAdmin'])->name('jadikan_admin');
+    Route::get('/laporan', [AdminController::class, 'laporan'])->name('laporan');
+    Route::post('/laporan/{laporan}/selesai', [AdminController::class, 'laporanSelesai'])->name('laporan.selesai');
     Route::post('/users/{user}/setujui', [AdminController::class, 'setujui'])->name('setujui');
 });
 
