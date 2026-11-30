@@ -40,7 +40,7 @@
             <section class="mx-auto max-w-6xl px-6 py-16">
                 <h2 class="font-display text-2xl font-bold">Cara kerjanya</h2>
 
-                <ol class="mt-8 grid gap-5 md:grid-cols-3">
+                <ol class="mt-8 grid grid-cols-1 gap-5 md:grid-cols-3">
                     <li class="rounded-2xl bg-white p-6 shadow-sm ring-1 ring-stone-200">
                         <span class="font-display text-sm font-semibold text-teal-700">01</span>
                         <h3 class="mt-2 font-display text-lg font-semibold">Pasang bounty</h3>

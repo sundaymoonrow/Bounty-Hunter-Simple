@@ -41,7 +41,8 @@
 
                 <div>
                     <label for="hasil_file" class="text-sm text-stone-600">Atau unggah file (JPG, PNG, WEBP, PDF, ZIP, DOCX; maks. 5 MB)</label>
-                    <input id="hasil_file" name="hasil_file" type="file" accept=".jpg,.jpeg,.png,.webp,.pdf,.zip,.docx" class="mt-1 block w-full text-sm">
+                    <input id="hasil_file" name="hasil_file" type="file" accept=".jpg,.jpeg,.png,.webp,.pdf,.zip,.docx" onchange="if (this.files[0] && this.files[0].size > 5242880) { alert('Ukuran file maksimal 5 MB.'); this.value = ''; }"
+                    class="mt-1 block w-full text-sm">
                     <x-input-error :messages="$errors->get('hasil_file')" />
                 </div>
 

@@ -29,8 +29,7 @@
     <div class="mx-auto max-w-6xl space-y-8 px-6 py-8">
         {{-- Banner sapaan dan ringkasan --}}
         <section class="kartu-hero">
-            <div class="grid gap-8 lg:grid-cols-[1fr_auto] lg:items-center">
-                <div>
+                <div class="grid grid-cols-1 gap-8 lg:grid-cols-[1fr_auto] lg:items-center">                <div>
                     <p class="text-sm font-semibold uppercase tracking-wider text-teal-100">Dashboard saya</p>
                     <h1 class="mt-2 font-display text-3xl font-bold leading-tight md:text-4xl">Halo, {{ $nama }}</h1>
                     <p class="mt-2 max-w-lg text-teal-50/90">Pantau bounty yang kamu pasang dan pekerjaan yang sedang kamu kerjakan.</p>
@@ -52,10 +51,10 @@
             </div>
         </section>
 
-        <div class="grid gap-6 lg:grid-cols-2">
-            {{-- Tugas saya: bounty yang dipasang --}}
-            <section class="kartu">
-                <div class="flex items-start justify-between gap-4">
+        <div class="grid grid-cols-1 gap-6 lg:grid-cols-2">
+                {{-- Tugas saya: bounty yang dipasang --}}
+                <section class="kartu min-w-0">
+                    <div class="flex items-start justify-between gap-4">
                     <div class="flex items-center gap-3">
                         <span class="flex h-11 w-11 items-center justify-center rounded-xl bg-teal-100 text-teal-800">
                             <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
@@ -83,8 +82,8 @@
             </section>
 
             {{-- Pekerjaan saya: bounty yang dikerjakan --}}
-            <section class="kartu">
-                <div class="flex items-start justify-between gap-4">
+            <section class="kartu min-w-0">
+                    <div class="flex items-start justify-between gap-4">
                     <div class="flex items-center gap-3">
                         <span class="flex h-11 w-11 items-center justify-center rounded-xl bg-amber-100 text-amber-800">
                             <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">

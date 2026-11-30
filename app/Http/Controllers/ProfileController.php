@@ -48,6 +48,18 @@ class ProfileController extends Controller
 
         $user = $request->user();
 
+        $punyaRiwayat = $user->bountyDibuat()->exists()
+            || $user->bountyDikerjakan()->exists()
+            || $user->tawaran()->exists()
+            || \App\Models\Ulasan::where('dari_id', $user->id)->orWhere('untuk_id', $user->id)->exists();
+
+        if ($punyaRiwayat) {
+            return back()->withErrors(
+                ['password' => 'Akunmu masih punya riwayat bounty. Minta admin menangguhkan akunmu.'],
+                'userDeletion'
+            );
+        }
+
         Auth::logout();
 
         $user->delete();

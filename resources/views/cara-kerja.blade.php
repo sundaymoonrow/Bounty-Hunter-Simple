@@ -18,7 +18,7 @@
         <h1 class="mt-4 font-display text-3xl font-bold text-stone-900">Cara kerja</h1>
         <p class="mt-2 text-stone-600">Empat langkah dari pasang bounty sampai pembayaran selesai.</p>
 
-        <ol class="mt-8 grid gap-5 md:grid-cols-2">
+        <ol class="mt-8 grid grid-cols-1 gap-5 md:grid-cols-2">
             <li class="rounded-2xl bg-white p-6 shadow-sm ring-1 ring-stone-200">
                 <span class="font-display text-sm font-semibold text-teal-700">01</span>
                 <h2 class="mt-2 font-display text-lg font-semibold">Pasang bounty</h2>
@@ -43,7 +43,7 @@
 
         <h2 class="mt-12 font-display text-xl font-bold text-stone-900">Arti setiap status</h2>
 
-        <div class="mt-5 grid gap-3 sm:grid-cols-2">
+        <div class="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2">
             @foreach ($statusInfo as $kode => $arti)
                 <div class="flex items-start gap-3 rounded-xl bg-white p-4 ring-1 ring-stone-200">
                     <div class="shrink-0">

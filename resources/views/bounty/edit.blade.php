@@ -12,7 +12,7 @@
             <p class="mt-2 max-w-xl text-teal-50/90">Perubahan berlaku untuk penawar berikutnya. Bounty bisa diedit selama belum ada pengerja yang dipilih.</p>
         </section>
 
-        <form method="POST" action="{{ route('bounties.update', $bounty) }}" class="mt-8 grid gap-6 lg:grid-cols-3">
+        <form method="POST" action="{{ route('bounties.update', $bounty) }}" class="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-3">
             @csrf
             @method('PATCH')
 
@@ -55,7 +55,7 @@
                             <x-input-error :messages="$errors->get('kategori')" class="mt-2" />
                         </div>
 
-                        <div class="grid gap-5 md:grid-cols-2">
+                        <div class="grid grid-cols-1 gap-5 md:grid-cols-2">
                             <div>
                                 <x-input-label for="budget" value="Budget maksimal" />
                                 <div class="relative mt-1">

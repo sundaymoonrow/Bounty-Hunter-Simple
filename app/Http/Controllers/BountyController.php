@@ -172,7 +172,8 @@ private const KATEGORI_SINGKAT = [
         abort_unless(Auth::id() === $bounty->pembuat_id, 403);
         abort_unless($tawaran->bounty_id === $bounty->id, 404);
         abort_unless($bounty->status === 'terbuka', 422, 'Bounty ini sudah punya pengerja.');
-
+        abort_unless($tawaran->status === 'menunggu', 422, 'Tawaran ini sudah tidak bisa dipilih.');
+        
         DB::transaction(function () use ($bounty, $tawaran) {
             $tawaran->update(['status' => 'diterima']);
             $bounty->tawaran()

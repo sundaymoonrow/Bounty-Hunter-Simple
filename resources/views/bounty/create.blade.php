@@ -12,7 +12,7 @@
             <p class="mt-2 max-w-xl text-teal-50/90">Jelaskan pekerjaanmu sejelas mungkin supaya penawar paham apa yang kamu butuhkan.</p>
         </section>
 
-        <form method="POST" action="{{ route('bounties.store') }}" class="mt-8 grid gap-6 lg:grid-cols-3">
+        <form method="POST" action="{{ route('bounties.store') }}" class="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-3">
             @csrf
 
             <div class="space-y-6 lg:col-span-2">
@@ -66,7 +66,7 @@
                             <x-input-error :messages="$errors->get('kategori')" class="mt-2" />
                         </div>
 
-                        <div class="grid gap-5 md:grid-cols-2">
+                        <div class="grid grid-cols-1 gap-5 md:grid-cols-2">
                             <div>
                                 <x-input-label for="budget" value="Budget maksimal" />
                                 <div class="relative mt-1">

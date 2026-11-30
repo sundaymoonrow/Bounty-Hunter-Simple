@@ -1,6 +1,6 @@
 <x-app-layout>
     <section class="bg-gradient-to-br from-teal-800 to-teal-700 text-white">
-        <div class="mx-auto grid max-w-6xl items-center gap-10 px-6 py-14 md:grid-cols-[1fr_auto] md:py-16">
+        <div class="mx-auto grid max-w-6xl grid-cols-1 items-center gap-10 px-6 py-14 md:grid-cols-[1fr_auto] md:py-16">
             <div>
                 <h1 class="max-w-xl font-display text-4xl font-bold leading-tight md:text-5xl">
                     Butuh bantuan? Pasang bounty, biarkan teman sekolah menawar.
@@ -69,8 +69,7 @@
             @endforeach
         </div>
 
-        <form method="GET" action="{{ route('bounties.index') }}" class="mt-6 grid gap-3 md:grid-cols-[1fr_auto_auto_auto]">
-            @if ($kategoriAktif)
+        <form method="GET" action="{{ route('bounties.index') }}" class="mt-6 grid grid-cols-1 gap-3 md:grid-cols-[1fr_auto_auto_auto]">            @if ($kategoriAktif)
                 <input type="hidden" name="kategori" value="{{ $kategoriAktif }}">
             @endif
 
@@ -106,8 +105,8 @@
                 <p class="mt-1 text-sm text-stone-600">Coba kategori lain, atau pasang bounty pertama.</p>
             </div>
         @else
-            <div class="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-                @foreach ($bounties as $bounty)
+            <div class="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                    @foreach ($bounties as $bounty)
                     <a href="{{ route('bounties.show', $bounty) }}" class="group block {{ $tampil === 'selesai' ? 'opacity-80' : '' }}">
                         @include('bounty.kartu', ['bounty' => $bounty])
                     </a>
