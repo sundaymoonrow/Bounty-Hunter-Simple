@@ -100,6 +100,8 @@ class AdminController extends Controller
     public function jadikanAdmin(User $user)
     {
         abort_unless($user->role === 'member', 422, 'Hanya member yang bisa dijadikan admin.');
+        abort_unless($user->approved_at !== null, 422, 'Setujui akun ini terlebih dahulu sebelum dijadikan admin.');
+ 
 
         $user->update(['role' => 'admin']);
 
