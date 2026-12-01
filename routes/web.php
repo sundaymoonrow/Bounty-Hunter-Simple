@@ -16,14 +16,22 @@ Route::get('/', function () {
 Route::middleware('auth')->get('/menunggu', function () {
     $user = auth()->user();
 
+    if ($user->status_akun === 'ditangguhkan') {
+        Auth::logout();
+        request()->session()->invalidate();
+        request()->session()->regenerateToken();
+
+        return redirect()->route('login')->withErrors(['email' => 'Akunmu ditangguhkan. Hubungi admin sekolah.']);
+    }
+
     if ($user->approved_at !== null || $user->role === 'admin') {
         return redirect()->route('bounties.index');
     }
 
     return view('bounty.menunggu');
-    })->name('menunggu');
+})->name('menunggu');
     
-Route::view('/cara-kerja', 'cara-kerja')->middleware('auth')->name('cara-kerja');
+Route::view('/cara-kerja', 'cara-kerja')->middleware(['auth', 'disetujui'])->name('cara-kerja');
 
 Route::middleware(['auth', 'disetujui'])->group(function () {
     Route::get('/dashboard', [BountyController::class, 'dashboard'])->name('dashboard');
@@ -44,6 +52,7 @@ Route::middleware(['auth', 'disetujui'])->group(function () {
     Route::post('/bounties/{bounty}/serah', [BountyController::class, 'serah'])->name('bounties.serah');
     Route::post('/bounties/{bounty}/terima', [BountyController::class, 'terima'])->name('bounties.terima');
     Route::post('/bounties/{bounty}/otp', [BountyController::class, 'otp'])->name('bounties.otp');
+    Route::post('/bounties/{bounty}/otp-ulang', [BountyController::class, 'buatUlangOtp'])->name('bounties.otp_ulang');
     Route::post('/bounties/{bounty}/batal', [BountyController::class, 'batal'])->name('bounties.batal');
     Route::post('/bounties/{bounty}/buka-ulang', [BountyController::class, 'bukaUlang'])->name('bounties.buka_ulang');
     Route::post('/bounties/{bounty}/sengketa', [BountyController::class, 'sengketa'])->name('bounties.sengketa');

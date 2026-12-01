@@ -347,6 +347,29 @@ private const KATEGORI_SINGKAT = [
         return redirect()->route('bounties.index')->with('sukses', 'Draf bounty sudah dihapus.');
     }
 
+    public function buatUlangOtp(Bounty $bounty)
+    {
+        abort_unless(Auth::id() === $bounty->pembuat_id, 403);
+        abort_unless($bounty->status === 'menunggu_otp', 422, 'Kode OTP hanya bisa dibuat ulang saat menunggu OTP.');
+        abort_unless($bounty->otp_salah >= 5 || now()->gt($bounty->otp_berlaku_sampai), 422, 'Kode OTP masih berlaku dan belum terkunci.');
+
+        $bounty->update([
+            'kode_otp' => (string) random_int(100000, 999999),
+            'otp_berlaku_sampai' => now()->addHours(48),
+            'otp_salah' => 0,
+        ]);
+
+        Jejak::catat($bounty, 'otp_dibuat_ulang', 'Pembuat membuat ulang kode OTP.', Auth::id());
+        Jejak::kirim(
+            [$bounty->pengerja_id],
+            'Kode OTP untuk "'.$bounty->judul.'" dibuat ulang. Minta kode baru ke pembuat.',
+            route('bounties.show', $bounty),
+            Auth::id(),
+        );
+
+        return back()->with('sukses', 'Kode OTP baru sudah dibuat.');
+    }
+
     public function tarik(Bounty $bounty, Tawaran $tawaran)
     {
         abort_unless(Auth::id() === $tawaran->penawar_id, 403);

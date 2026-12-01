@@ -142,6 +142,13 @@
                 </div>
 
                 <p class="mt-3 text-xs text-stone-500">Berlaku sampai {{ $bounty->otp_berlaku_sampai->format('d M Y H:i') }}</p>
+                @if ($bounty->otp_salah >= 5 || now()->gt($bounty->otp_berlaku_sampai))
+                    <p class="mt-4 text-sm text-red-700">Kode ini sudah kedaluwarsa atau terkunci. Buat kode baru untuk pengerja.</p>
+                    <form method="POST" action="{{ route('bounties.otp_ulang', $bounty) }}" class="mt-3">
+                        @csrf
+                        <button class="rounded-xl border border-violet-600 bg-white px-5 py-3 text-sm font-semibold text-violet-700 hover:bg-violet-50">Buat ulang kode OTP</button>
+                    </form>
+                @endif
             </div>
         @endif
 
