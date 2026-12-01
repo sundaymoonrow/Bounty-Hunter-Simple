@@ -43,7 +43,7 @@
         <input id="no_wa" name="no_wa" type="text" value="{{ old('no_wa', $user->no_wa) }}" required placeholder="08123456789" class="{{ $field }} mt-1">
         <x-input-error class="mt-2" :messages="$errors->get('no_wa')" />
         <p class="mt-1 text-xs text-stone-500">Dipakai untuk tombol WhatsApp di halaman bounty.</p>
-    </div>
+   </div>
 
     <div class="flex items-center gap-4 pt-2">
         <x-primary-button>Simpan</x-primary-button>

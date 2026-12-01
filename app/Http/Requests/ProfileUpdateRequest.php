@@ -15,20 +15,20 @@ class ProfileUpdateRequest extends FormRequest
      * @return array<string, ValidationRule|array<mixed>|string>
      */
     public function rules(): array
-    {
-        return [
-            'name' => ['required', 'string', 'max:255'],
-            'email' => [
-                'required',
-                'string',
-                'lowercase',
-                'email',
-                'max:255',
-                Rule::unique(User::class)->ignore($this->user()->id),
+     {
+         return [
+             'name' => ['required', 'string', 'max:255'],
+             'email' => [
+                 'required',
+                 'string',
+                 'lowercase',
+                 'email',
+                 'max:255',
+                 Rule::unique(User::class)->ignore($this->user()->id),
+             ],
             'no_wa' => ['required', 'regex:/^62\d{8,13}$/'],
-            ],
-        ];
-    }
+         ];
+     }
 
     protected function prepareForValidation(): void
     {
