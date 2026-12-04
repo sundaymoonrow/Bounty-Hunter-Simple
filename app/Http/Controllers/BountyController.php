@@ -138,14 +138,25 @@ private const KATEGORI_SINGKAT = [
         return view('bounty.show', compact('bounty', 'tawaranBaru'));
     }
 
+    private function maksimalLamaHari(Bounty $bounty): int
+    {
+        $sisa = (int) now()->startOfDay()->diffInDays($bounty->tenggat, false);
+
+        abort_if($sisa < 1, 422, 'Tenggat bounty ini sudah terlalu dekat untuk menerima tawaran.');
+
+        return min(30, $sisa);
+    }
+
     public function tawar(Request $request, Bounty $bounty)
     {
         abort_if($bounty->pembuat_id === Auth::id(), 403, 'Tidak bisa menawar bounty sendiri.');
         abort_unless($bounty->status === 'terbuka', 422, 'Bounty ini sudah tidak menerima tawaran.');
 
+        $maxLama = $this->maksimalLamaHari($bounty);
+
         $data = $request->validate([
             'harga' => ['required', 'integer', 'min:1000', 'max:'.$bounty->budget],
-            'lama_hari' => ['required', 'integer', 'between:1,30'],
+            'lama_hari' => ['required', 'integer', 'min:1', 'max:'.$maxLama],
             'catatan' => ['required', 'min:10'],
         ]);
 
@@ -317,9 +328,11 @@ private const KATEGORI_SINGKAT = [
         abort_unless($tawaran->status === 'menunggu', 422, 'Hanya tawaran yang masih menunggu yang bisa diubah.');
         abort_unless($bounty->status === 'terbuka', 422, 'Bounty ini sudah tidak menerima perubahan tawaran.');
 
+        $maxLama = $this->maksimalLamaHari($bounty);
+
         $data = $request->validate([
             'harga' => ['required', 'integer', 'min:1000', 'max:'.$bounty->budget],
-            'lama_hari' => ['required', 'integer', 'min:1', 'max:30'],
+            'lama_hari' => ['required', 'integer', 'min:1', 'max:'.$maxLama],
             'catatan' => ['required', 'min:10'],
         ], [
             'harga.max' => 'Harga tidak boleh lebih dari budget bounty (Rp'.number_format($bounty->budget, 0, ',', '.').').',
